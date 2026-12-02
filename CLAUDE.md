@@ -58,6 +58,7 @@ Unity에서 더 지키는 것:
 - 인스펙터로 내보낼 필드는 [SerializeField] private _camelCase로 쓴다. public 필드를 쓰지 않는다.
 - Awake, Update 같은 Unity 메서드에도 private을 적는다.
 - 코드에 한국어 주석을 단다. 클래스 위에 무엇을 하는 클래스인지 한 줄, 메서드 안에는 단계마다 한 줄을 적는다.
+- 싱글톤은 _instance와 Awake 검사를 직접 쓰지 않고 Assets/01_Script/Core/SingletonBehaviour.cs의 SingletonBehaviour<T>를 상속한다. Awake가 더 필요하면 protected override void Awake()에서 base.Awake()를 먼저 부른다.
 
 ## 작업 방식
 
