@@ -59,6 +59,7 @@ Unity에서 더 지키는 것:
 - Awake, Update 같은 Unity 메서드에도 private을 적는다.
 - 코드에 한국어 주석을 단다. 클래스 위에 무엇을 하는 클래스인지 한 줄, 메서드 안에는 단계마다 한 줄을 적는다.
 - 싱글톤은 _instance와 Awake 검사를 직접 쓰지 않고 Assets/01_Script/Core/SingletonBehaviour.cs의 SingletonBehaviour<T>를 상속한다. Awake가 더 필요하면 protected override void Awake()에서 base.Awake()를 먼저 부른다.
+- 매니저는 UI를 몰라야 한다. 매니저는 UI 타입이나 TMPro를 참조하지 않고 event Action(예: OnCurrencyChanged)으로 변화만 알린다. UI가 이벤트를 구독해 Refresh하고, 구독은 Start에서, 해제는 OnDestroy에서 한다.
 
 ## 작업 방식
 
