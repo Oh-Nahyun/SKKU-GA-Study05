@@ -1634,6 +1634,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 97251819901635903, guid: 4ced09bd9296043bdb27a59093ee7ae1, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1595408050}
+    - targetCorrespondingSourceObject: {fileID: 97251819901635903, guid: 4ced09bd9296043bdb27a59093ee7ae1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1595408052}
   m_SourcePrefab: {fileID: 100100000, guid: 4ced09bd9296043bdb27a59093ee7ae1, type: 3}
 --- !u!114 &1595408050
 MonoBehaviour:
@@ -1665,6 +1668,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FlashFeedback
   _flashColor: {r: 1, g: 0, b: 0, a: 1}
   _flashDuration: 0.2
+--- !u!114 &1595408052
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 659912959}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f413ef3f48ef2194497de857cdbcb85c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraShakeFeedback
+  _cameraTransform: {fileID: 519420032}
+  _shakeDuration: 0.15
+  _shakeStrength: 0.08
+  _shakeVibrato: 20
+  _shakeRandomness: 90
 --- !u!114 &1616853142 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8782942177595095465, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
