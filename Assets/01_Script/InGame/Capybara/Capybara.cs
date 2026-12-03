@@ -18,13 +18,16 @@ public class Capybara : MonoBehaviour
         _feedbackContainer = GetComponentInChildren<FeedbackContainer>();
     }
 
-    public void Hit(double damage)
+    public void Hit(double damage, Vector2 hitPosition, ClickType clickType)
     {
-        Debug.Log($"카피바라를 때렸다! (데미지 : {damage})");
-        GameManager.Instance.AddGold(damage);
+        // 이번 타격의 정보를 하나로 묶는다
+        ClickInfo clickInfo = new ClickInfo(damage, hitPosition, clickType);
 
-        // 맞았을 때의 피드백을 한꺼번에 재생한다
-        _feedbackContainer.Play();
+        Debug.Log($"카피바라를 때렸다! (데미지 : {clickInfo.Damage})");
+        GameManager.Instance.AddGold(clickInfo.Damage);
+
+        // 맞았을 때의 피드백에 클릭 정보를 넘겨 한꺼번에 재생한다
+        _feedbackContainer.PlayAll(clickInfo);
 
         // 3. Sound
         // 4. Camera
