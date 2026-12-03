@@ -1,9 +1,10 @@
 using DG.Tweening;
+using Lean.Pool;
 using TMPro;
 using UnityEngine;
 
-// 타격 위치에 대미지 숫자를 띄워 올리며 흐리게 한 뒤 스스로 지우는 플로터.
-public class DamageFloater : MonoBehaviour
+// 타격 위치에 대미지 숫자를 띄워 올리며 흐리게 한 뒤 풀로 돌아가는 플로터.
+public class DamageFloater : MonoBehaviour, IPoolable
 {
     private const float ManualScale = 1f;
     private const float AutoScale = 0.85f;
@@ -29,15 +30,30 @@ public class DamageFloater : MonoBehaviour
         _sequence?.Kill();
     }
 
+    public void OnSpawn()
+    {
+        // 꺼낼 때 할 일은 없다 (값은 Show에서 다시 정한다)
+    }
+
+    public void OnDespawn()
+    {
+        // 풀로 돌아갈 때 남은 Tween을 끊는다
+        _sequence?.Kill();
+        _sequence = null;
+    }
+
     public void Show(ClickInfo clickInfo)
     {
-        // 글자 칸이 비었으면 알리고 오브젝트를 지운다
+        // 글자 칸이 비었으면 알리고 풀로 돌려보낸다
         if (_damageText == null)
         {
             Debug.LogError($"{nameof(DamageFloater)}: _damageText 칸이 비어 있습니다. 자식 DamageText를 연결하세요.", this);
-            Destroy(gameObject);
+            LeanPool.Despawn(this);
             return;
         }
+
+        // 지난번에 흐려진 글자를 다시 보이게 한다
+        _damageText.alpha = 1f;
 
         // 타격 위치로 옮긴다
         Vector3 startPosition = new Vector3(clickInfo.HitPosition.x, clickInfo.HitPosition.y, transform.position.z);
@@ -68,7 +84,7 @@ public class DamageFloater : MonoBehaviour
         float fadeDuration = Mathf.Max(0f, _riseDuration - _fadeStartTime);
         _sequence.Insert(_fadeStartTime, DOTween.To(() => _damageText.alpha, alpha => _damageText.alpha = alpha, 0f, fadeDuration));
 
-        // 연출이 끝나면 오브젝트를 지운다
-        _sequence.OnComplete(() => Destroy(gameObject));
+        // 연출이 끝나면 풀로 돌려보낸다
+        _sequence.OnComplete(() => LeanPool.Despawn(this));
     }
 }
