@@ -1532,6 +1532,33 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 47ad347055ac57e4e9d49994fbd3fed3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FeedbackContainer
+--- !u!114 &1228772542
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1228772535}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b55d1e7e99b2ca745b84e438542f992b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DamageFloaterFeedback
+  _floaterPrefab: {fileID: 4241748051868397009, guid: 46fdc9ff59bf72432db1657282610f6e, type: 3}
+  _randomOffsetRange: {x: 0.3, y: 0.2}
+--- !u!114 &1228772543
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1228772535}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e894190eb22ac549a47cf42090a4465, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EffectFeedback
+  _effectPrefab: {fileID: 570832250925526149, guid: 8a898e6b26513c1b213495ea704fd8b4, type: 3}
 --- !u!1 &1404986594
 GameObject:
   m_ObjectHideFlags: 0
@@ -1628,6 +1655,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5172437073193110396, guid: 4ced09bd9296043bdb27a59093ee7ae1, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1228772541}
+    - targetCorrespondingSourceObject: {fileID: 5172437073193110396, guid: 4ced09bd9296043bdb27a59093ee7ae1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1228772542}
+    - targetCorrespondingSourceObject: {fileID: 5172437073193110396, guid: 4ced09bd9296043bdb27a59093ee7ae1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1228772543}
     - targetCorrespondingSourceObject: {fileID: 97251819901635903, guid: 4ced09bd9296043bdb27a59093ee7ae1, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1595408051}
