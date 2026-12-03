@@ -10,13 +10,11 @@ public class Capybara : MonoBehaviour
     // 3. 스페이스바 : 클릭
     // 그리고 이 모든 것은 상호작용에 의해서 이루어지는데
 
-    private ScaleFeedback _scaleFeedback;
-    private FlashFeedback _flashFeedback;
+    private IFeedback[] _feedbacks;
 
     private void Awake()
     {
-        _scaleFeedback = GetComponentInChildren<ScaleFeedback>();
-        _flashFeedback = GetComponentInChildren<FlashFeedback>();
+        _feedbacks = GetComponentsInChildren<IFeedback>();
     }
 
     public void Hit(double damage)
@@ -24,8 +22,10 @@ public class Capybara : MonoBehaviour
         Debug.Log($"카피바라를 때렸다! (데미지 : {damage})");
         GameManager.Instance.AddGold(damage);
 
-        _scaleFeedback.PlayScale();
-        _flashFeedback.PlayFlash();
+        foreach (IFeedback feedback in _feedbacks)
+        {
+            feedback.Play();
+        }
 
         // 3. Sound
         // 4. Camera
