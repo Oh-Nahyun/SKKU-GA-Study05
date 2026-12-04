@@ -1,6 +1,10 @@
 using System;
 
 // 재화 종류와 금액을 한 값으로 묶은, 만든 뒤에는 바뀌지 않는 값 객체.
+
+// DDD에서의 값 객체
+// C#의 연산자 오버로딩 (operator)
+
 public readonly struct Currency : IEquatable<Currency>, IComparable<Currency>
 {
     public CurrencyType Type { get; }
