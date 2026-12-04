@@ -65,3 +65,5 @@ Unity에서 더 지키는 것:
 
 - 요청받은 범위 밖의 파일을 고치지 않는다.
 - 코드를 고친 뒤에는 Console에 컴파일 오류가 없는지 확인한다.
+- Assets/01_Script/InGame 아래 스크립트를 다룰 때는 .claude/rules/ingame.md를 따른다.
+- Assets/01_Script/OutGame과 Assets/01_Script/UI 아래 스크립트를 다룰 때는 .claude/rules/outgame.md를 따른다.
