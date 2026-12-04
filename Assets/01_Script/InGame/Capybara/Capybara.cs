@@ -24,7 +24,7 @@ public class Capybara : MonoBehaviour
         ClickInfo clickInfo = new ClickInfo(damage, hitPosition, clickType);
 
         Debug.Log($"카피바라를 때렸다! (데미지 : {clickInfo.Damage})");
-        GameManager.Instance.AddGold(clickInfo.Damage);
+        CurrencyManager.Instance.Add(CurrencyType.Gold, clickInfo.Damage);
 
         // 맞았을 때의 피드백에 클릭 정보를 넘겨 한꺼번에 재생한다
         _feedbackContainer.PlayAll(clickInfo);
