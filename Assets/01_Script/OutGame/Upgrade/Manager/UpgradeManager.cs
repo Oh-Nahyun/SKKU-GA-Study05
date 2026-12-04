@@ -12,8 +12,8 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
     private readonly Dictionary<UpgradeType, Upgrade> _upgrades = new Dictionary<UpgradeType, Upgrade>();
     private IUpgradeRepository _repository;
 
-    // 업그레이드 레벨이 오르면 그 종류를 알린다. 매니저는 UI를 모르고 구독자에게 알리기만 한다.
-    public event Action<UpgradeType> OnUpgradeChanged;
+    // 업그레이드 레벨이 오르면 그 업그레이드를 알린다. 매니저는 UI를 모르고 구독자에게 알리기만 한다.
+    public event Action<Upgrade> OnUpgradeChanged;
 
     protected override void Awake()
     {
@@ -64,7 +64,7 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         _repository.Save(upgrade);
 
         // 레벨이 올랐다고 알린다
-        OnUpgradeChanged?.Invoke(type);
+        OnUpgradeChanged?.Invoke(upgrade);
         return true;
     }
 
