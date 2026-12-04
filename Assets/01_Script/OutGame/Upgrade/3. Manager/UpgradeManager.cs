@@ -12,6 +12,20 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
     private readonly Dictionary<UpgradeType, Upgrade> _upgrades = new Dictionary<UpgradeType, Upgrade>();
     private IUpgradeRepository _repository;
 
+    // 클릭 파워. 저장하지 않고 읽을 때마다 업그레이드 효과로 계산한다.
+    // (1 + 귤 간식) × (1 + 온천 힐링 / 100) × (1 + 황금 카피바라 / 100)
+    public double ClickPower =>
+        (1 + Get(UpgradeType.ClickFlat).Effect)
+        * (1 + Get(UpgradeType.ClickPercent).Effect / 100)
+        * (1 + Get(UpgradeType.AllPercent).Effect / 100);
+
+    // 자동 파워. 저장하지 않고 읽을 때마다 업그레이드 효과로 계산한다.
+    // (1 + 오리 친구) × (1 + 카피바라 모자 / 100) × (1 + 황금 카피바라 / 100)
+    public double AutoPower =>
+        (1 + Get(UpgradeType.AutoFlat).Effect)
+        * (1 + Get(UpgradeType.AutoPercent).Effect / 100)
+        * (1 + Get(UpgradeType.AllPercent).Effect / 100);
+
     // 업그레이드 레벨이 오르면 그 업그레이드를 알린다. 매니저는 UI를 모르고 구독자에게 알리기만 한다.
     public event Action<Upgrade> OnUpgradeChanged;
 
