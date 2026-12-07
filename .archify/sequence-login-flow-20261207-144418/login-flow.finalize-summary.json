@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "sequence",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Projects\\SKKU-GA-Study05\\.archify\\sequence-login-flow-20261207-144418\\candidate.json",
+    "sha256": "9642925df53fe81d904baf1b23ac7e1a3853401d05f6532577d6c327d1563b86",
+    "bytes": 13327
+  },
+  "artifact": {
+    "path": "C:\\Projects\\SKKU-GA-Study05\\.archify\\sequence-login-flow-20261207-144418\\login-flow.html",
+    "sha256": "2f53a829b18173a3cf812aa065ad4743b0926d9c5c82eb567fadaf099a8b784a",
+    "bytes": 975731
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Projects\\SKKU-GA-Study05\\.archify\\sequence-login-flow-20261207-144418\\login-flow.finalize.json",
+    "summaryReceipt": "C:\\Projects\\SKKU-GA-Study05\\.archify\\sequence-login-flow-20261207-144418\\login-flow.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Projects\\SKKU-GA-Study05\\.archify\\sequence-login-flow-20261207-144418\\login-flow.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "ca387883c7d1b1b31975f668a214610c15cf0ea1",
+    "count": 11
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.3.4",
+    "availableVersion": "3.3.5",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.5",
+    "severity": "normal",
+    "summary": "Fixes the macOS Chrome disk leak in visual-check, speeds up Architecture routing ~28%, adds Thai locale, and ships Light-DOM Explainer and layout updates.",
+    "checkedAt": "2026-12-07T05:44:57.544Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.3.4 → 3.3.5. A previous check at 2026-12-07T05:44:57.544Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.5. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 2694,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

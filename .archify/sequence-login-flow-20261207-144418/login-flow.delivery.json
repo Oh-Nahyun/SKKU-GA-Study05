@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "5085f617-3d44-4110-8bd0-0cc446ea5995",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "C:\\Projects\\SKKU-GA-Study05\\.archify\\sequence-login-flow-20261207-144418\\candidate.json",
+  "output": "C:\\Projects\\SKKU-GA-Study05\\.archify\\sequence-login-flow-20261207-144418\\login-flow.html",
+  "specification": {
+    "sha256": "9642925df53fe81d904baf1b23ac7e1a3853401d05f6532577d6c327d1563b86",
+    "bytes": 13327
+  },
+  "artifact": {
+    "sha256": "2f53a829b18173a3cf812aa065ad4743b0926d9c5c82eb567fadaf099a8b784a",
+    "bytes": 975731
+  }
+}
