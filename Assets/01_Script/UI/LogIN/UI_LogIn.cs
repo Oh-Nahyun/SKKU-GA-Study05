@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 로그인 화면에서 이메일·비밀번호 입력과 로그인 버튼을 받고 안내 글을 그리는 UI 클래스.
-public class UI_Login : MonoBehaviour
+public class UI_LogIn : MonoBehaviour
 {
     [SerializeField] private TMP_InputField _emailInput;
     [SerializeField] private TMP_InputField _passwordInput;
