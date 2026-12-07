@@ -1,10 +1,25 @@
+using System;
 using System.Globalization;
 using UnityEngine;
 
-// 재화 잔액을 PlayerPrefs에 저장하고 불러오는 저장소.
+// 재화 잔액을 계정의 이메일을 붙인 키로 PlayerPrefs에 저장하고 불러오는 저장소.
 public class PlayerPrebsRepository : ICurrencyRepository
 {
     private const string KeyPrefix = "Currency_";
+
+    // 키 앞에 붙여 계정마다 따로 저장하게 하는 이메일.
+    private readonly string _email;
+
+    public PlayerPrebsRepository(string email)
+    {
+        // 이메일이 없으면 어느 계정의 재화인지 알 수 없다
+        if (string.IsNullOrEmpty(email))
+        {
+            throw new ArgumentException("저장할 계정의 이메일이 비어 있습니다.", nameof(email));
+        }
+
+        _email = email;
+    }
 
     public void Save(Currency balance)
     {
@@ -32,9 +47,9 @@ public class PlayerPrebsRepository : ICurrencyRepository
         return new Currency(type, 0);
     }
 
-    private static string GetKey(CurrencyType type)
+    private string GetKey(CurrencyType type)
     {
-        // 재화 종류마다 다른 키를 만든다
-        return KeyPrefix + type;
+        // 이메일과 재화 종류로 계정·종류마다 다른 키를 만든다. 예: a@b.com_Currency_Gold
+        return $"{_email}_{KeyPrefix}{type}";
     }
 }
