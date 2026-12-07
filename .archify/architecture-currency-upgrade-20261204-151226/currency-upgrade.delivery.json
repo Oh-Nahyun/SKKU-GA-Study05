@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "aedcd762-f9d3-4953-a40a-b63f0de923d4",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Projects\\SKKU-GA-Study05\\.archify\\architecture-currency-upgrade-20261204-151226\\candidate.json",
+  "output": "C:\\Projects\\SKKU-GA-Study05\\.archify\\architecture-currency-upgrade-20261204-151226\\currency-upgrade.html",
+  "specification": {
+    "sha256": "55c4de77b6bcd63f3fd764b7304d4651ee0c026a529d2f73c3ff06589592197c",
+    "bytes": 6941
+  },
+  "artifact": {
+    "sha256": "3a3547d5125796d4f68ab28e7f3db30fd462964d13a7da972ea70dfa4eb0239e",
+    "bytes": 975119
+  }
+}

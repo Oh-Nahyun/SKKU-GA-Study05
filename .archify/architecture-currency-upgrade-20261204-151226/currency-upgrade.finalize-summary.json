@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Projects\\SKKU-GA-Study05\\.archify\\architecture-currency-upgrade-20261204-151226\\candidate.json",
+    "sha256": "55c4de77b6bcd63f3fd764b7304d4651ee0c026a529d2f73c3ff06589592197c",
+    "bytes": 6941
+  },
+  "artifact": {
+    "path": "C:\\Projects\\SKKU-GA-Study05\\.archify\\architecture-currency-upgrade-20261204-151226\\currency-upgrade.html",
+    "sha256": "3a3547d5125796d4f68ab28e7f3db30fd462964d13a7da972ea70dfa4eb0239e",
+    "bytes": 975119
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Projects\\SKKU-GA-Study05\\.archify\\architecture-currency-upgrade-20261204-151226\\currency-upgrade.finalize.json",
+    "summaryReceipt": "C:\\Projects\\SKKU-GA-Study05\\.archify\\architecture-currency-upgrade-20261204-151226\\currency-upgrade.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Projects\\SKKU-GA-Study05\\.archify\\architecture-currency-upgrade-20261204-151226\\currency-upgrade.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.4",
+    "availableVersion": "3.3.4",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-04T06:05:25.027Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 3478,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "resolvedCrossovers": 5,
+      "routesOverSuggestedBends": 1
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [
+        {
+          "left": {
+            "id": "clicker-power",
+            "from": "clicker",
+            "to": "upgrade-manager",
+            "label": "ClickPower",
+            "collectionIndex": 3,
+            "artifactIndex": 4
+          },
+          "right": {
+            "id": "item-upgrade-sub",
+            "from": "ui-upgrade-item",
+            "to": "upgrade-manager",
+            "label": "OnUpgradeChanged 구독 · Get",
+            "collectionIndex": 6,
+            "artifactIndex": 7
+          },
+          "point": [
+            742,
+            184
+          ],
+          "sharedNode": "upgrade-manager"
+        },
+        {
+          "left": {
+            "id": "clicker-power",
+            "from": "clicker",
+            "to": "upgrade-manager",
+            "label": "ClickPower",
+            "collectionIndex": 3,
+            "artifactIndex": 4
+          },
+          "right": {
+            "id": "item-currency-sub",
+            "from": "ui-upgrade-item",
+            "to": "currency-manager",
+            "label": "OnCurrencyChanged 구독",
+            "collectionIndex": 7,
+            "artifactIndex": 8
+          },
+          "point": [
+            376,
+            184
+          ]
+        },
+        {
+          "left": {
+            "id": "clicker-power",
+            "from": "clicker",
+            "to": "upgrade-manager",
+            "label": "ClickPower",
+            "collectionIndex": 3,
+            "artifactIndex": 4
+          },
+          "right": {
+            "id": "usecase-spend",
+            "from": "purchase-usecase",
+            "to": "currency-manager",
+            "label": "Get · TrySpend",
+            "collectionIndex": 12,
+            "artifactIndex": 13
+          },
+          "point": [
+            696,
+            184
+          ]
+        },
+        {
+          "left": {
+            "id": "auto-power",
+            "from": "auto-clicker",
+            "to": "upgrade-manager",
+            "label": "AutoPower",
+            "collectionIndex": 4,
+            "artifactIndex": 5
+          },
+          "right": {
+            "id": "cm-repo",
+            "from": "currency-manager",
+            "to": "i-currency-repo",
+            "label": "Load · Save",
+            "collectionIndex": 10,
+            "artifactIndex": 11
+          },
+          "point": [
+            620,
+            456
+          ]
+        },
+        {
+          "left": {
+            "id": "item-upgrade-sub",
+            "from": "ui-upgrade-item",
+            "to": "upgrade-manager",
+            "label": "OnUpgradeChanged 구독 · Get",
+            "collectionIndex": 6,
+            "artifactIndex": 7
+          },
+          "right": {
+            "id": "usecase-spend",
+            "from": "purchase-usecase",
+            "to": "currency-manager",
+            "label": "Get · TrySpend",
+            "collectionIndex": 12,
+            "artifactIndex": 13
+          },
+          "point": [
+            741.9999216299016,
+            128
+          ]
+        }
+      ],
+      "detours": [
+        {
+          "relationship": {
+            "id": "auto-power",
+            "from": "auto-clicker",
+            "to": "upgrade-manager",
+            "label": "AutoPower",
+            "collectionIndex": 4,
+            "artifactIndex": 5
+          },
+          "bends": 3,
+          "stretch": 1.046
+        }
+      ],
+      "truncated": false
+    },
+    "hints": [
+      "clicker → upgrade-manager and ui-upgrade-item → upgrade-manager cross next to upgrade-manager: move node clicker or ui-upgrade-item so the two reach upgrade-manager from different sides (for example one level with it, one directly above or below it).",
+      "clicker → upgrade-manager crosses ui-upgrade-item → currency-manager: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "clicker → upgrade-manager crosses purchase-usecase → currency-manager: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "auto-clicker → upgrade-manager crosses currency-manager → i-currency-repo: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "ui-upgrade-item → upgrade-manager crosses purchase-usecase → currency-manager: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "auto-clicker → upgrade-manager needs 3 bends: move node auto-clicker or upgrade-manager so they share a row or column with matching centers, or sit diagonally with a clear corner."
+    ],
+    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+  }
+}

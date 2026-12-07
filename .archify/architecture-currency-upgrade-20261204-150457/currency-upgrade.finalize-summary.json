@@ -1,0 +1,237 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Projects\\SKKU-GA-Study05\\.archify\\architecture-currency-upgrade-20261204-150457\\candidate.json",
+    "sha256": "0296a03228ae0e39530da7c56bb3b72f2b7cb55611df6146e19a3c7e01410055",
+    "bytes": 8954
+  },
+  "artifact": {
+    "path": "C:\\Projects\\SKKU-GA-Study05\\.archify\\architecture-currency-upgrade-20261204-150457\\currency-upgrade.html",
+    "sha256": "3587e7725978ec9d19715d32fe7eaea390db64e0db5f34219a886f1de60b97e2",
+    "bytes": 974333
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Projects\\SKKU-GA-Study05\\.archify\\architecture-currency-upgrade-20261204-150457\\currency-upgrade.finalize.json",
+    "summaryReceipt": "C:\\Projects\\SKKU-GA-Study05\\.archify\\architecture-currency-upgrade-20261204-150457\\currency-upgrade.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Projects\\SKKU-GA-Study05\\.archify\\architecture-currency-upgrade-20261204-150457\\currency-upgrade.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.4",
+    "availableVersion": "3.3.4",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-04T06:05:25.027Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 4438,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "resolvedCrossovers": 5,
+      "routesOverSuggestedBends": 3
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [
+        {
+          "left": {
+            "id": "clicker-hit",
+            "from": "clicker",
+            "to": "capybara",
+            "label": "Hit",
+            "collectionIndex": 4,
+            "artifactIndex": 5
+          },
+          "right": {
+            "id": "usecase-spend",
+            "from": "purchase-usecase",
+            "to": "currency-manager",
+            "label": "Get · TrySpend",
+            "collectionIndex": 12,
+            "artifactIndex": 13
+          },
+          "point": [
+            620,
+            297.5
+          ]
+        },
+        {
+          "left": {
+            "id": "clicker-power",
+            "from": "clicker",
+            "to": "upgrade-manager",
+            "label": "ClickPower",
+            "collectionIndex": 7,
+            "artifactIndex": 8
+          },
+          "right": {
+            "id": "usecase-spend",
+            "from": "purchase-usecase",
+            "to": "currency-manager",
+            "label": "Get · TrySpend",
+            "collectionIndex": 12,
+            "artifactIndex": 13
+          },
+          "point": [
+            730,
+            297.5
+          ]
+        },
+        {
+          "left": {
+            "id": "item-upgrade-sub",
+            "from": "ui-upgrade-item",
+            "to": "upgrade-manager",
+            "label": "OnUpgradeChanged 구독 · Get",
+            "collectionIndex": 10,
+            "artifactIndex": 11
+          },
+          "right": {
+            "id": "usecase-spend",
+            "from": "purchase-usecase",
+            "to": "currency-manager",
+            "label": "Get · TrySpend",
+            "collectionIndex": 12,
+            "artifactIndex": 13
+          },
+          "point": [
+            769,
+            297.5
+          ]
+        },
+        {
+          "left": {
+            "id": "item-currency-sub",
+            "from": "ui-upgrade-item",
+            "to": "currency-manager",
+            "label": "OnCurrencyChanged 구독",
+            "collectionIndex": 11,
+            "artifactIndex": 12
+          },
+          "right": {
+            "id": "usecase-spend",
+            "from": "purchase-usecase",
+            "to": "currency-manager",
+            "label": "Get · TrySpend",
+            "collectionIndex": 12,
+            "artifactIndex": 13
+          },
+          "point": [
+            344.4,
+            297.5
+          ],
+          "sharedNode": "currency-manager"
+        },
+        {
+          "left": {
+            "id": "usecase-spend",
+            "from": "purchase-usecase",
+            "to": "currency-manager",
+            "label": "Get · TrySpend",
+            "collectionIndex": 12,
+            "artifactIndex": 13
+          },
+          "right": {
+            "id": "usecase-levelup",
+            "from": "purchase-usecase",
+            "to": "upgrade-manager",
+            "label": "Get · TryLevelUp",
+            "collectionIndex": 13,
+            "artifactIndex": 14
+          },
+          "point": [
+            872.05,
+            297.5
+          ],
+          "sharedNode": "purchase-usecase"
+        }
+      ],
+      "detours": [
+        {
+          "relationship": {
+            "id": "item-upgrade-sub",
+            "from": "ui-upgrade-item",
+            "to": "upgrade-manager",
+            "label": "OnUpgradeChanged 구독 · Get",
+            "collectionIndex": 10,
+            "artifactIndex": 11
+          },
+          "bends": 4,
+          "stretch": 1.275,
+          "directCorridorBlockers": [
+            {
+              "id": "purchase-usecase",
+              "label": "PurchaseUpgradeUseCase",
+              "box": [
+                772,
+                214,
+                184,
+                64
+              ]
+            }
+          ]
+        },
+        {
+          "relationship": {
+            "id": "item-currency-sub",
+            "from": "ui-upgrade-item",
+            "to": "currency-manager",
+            "label": "OnCurrencyChanged 구독",
+            "collectionIndex": 11,
+            "artifactIndex": 12
+          },
+          "bends": 3,
+          "stretch": 1
+        },
+        {
+          "relationship": {
+            "id": "usecase-spend",
+            "from": "purchase-usecase",
+            "to": "currency-manager",
+            "label": "Get · TrySpend",
+            "collectionIndex": 12,
+            "artifactIndex": 13
+          },
+          "bends": 3,
+          "stretch": 1.053
+        }
+      ],
+      "truncated": false
+    },
+    "hints": [
+      "currency-manager has 4 relationships facing its right side, which fits 3 ports: make that side at least 74px, or move some of those neighbours so they face another side of currency-manager.",
+      "clicker → capybara crosses purchase-usecase → currency-manager: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "clicker → upgrade-manager crosses purchase-usecase → currency-manager: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "ui-upgrade-item → upgrade-manager crosses purchase-usecase → currency-manager: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "ui-upgrade-item → currency-manager and purchase-usecase → currency-manager cross next to currency-manager: move node ui-upgrade-item or purchase-usecase so the two reach currency-manager from different sides (for example one level with it, one directly above or below it).",
+      "purchase-usecase → currency-manager and purchase-usecase → upgrade-manager cross next to purchase-usecase: move node currency-manager or upgrade-manager so the two reach purchase-usecase from different sides (for example one level with it, one directly above or below it).",
+      "ui-upgrade-item → currency-manager needs 3 bends: move node ui-upgrade-item or currency-manager so they share a row or column with matching centers, or sit diagonally with a clear corner.",
+      "purchase-usecase → currency-manager needs 3 bends: move node purchase-usecase or currency-manager so they share a row or column with matching centers, or sit diagonally with a clear corner."
+    ],
+    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+  }
+}
