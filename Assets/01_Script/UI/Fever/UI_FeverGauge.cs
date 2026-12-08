@@ -1,4 +1,3 @@
-using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -14,16 +13,33 @@ public class UI_FeverGauge : MonoBehaviour
 
     private void Start()
     {
-        throw new NotImplementedException();
+        // 피버가 바뀌면 다시 그린다
+        FeverManager.Instance.OnFeverChanged += Refresh;
+
+        // 처음 상태를 그린다
+        Refresh();
     }
 
     private void OnDestroy()
     {
-        throw new NotImplementedException();
+        // 매니저가 남아 있으면 구독을 해제한다
+        if (FeverManager.Instance != null)
+        {
+            FeverManager.Instance.OnFeverChanged -= Refresh;
+        }
     }
 
     private void Refresh()
     {
-        throw new NotImplementedException();
+        FeverManager feverManager = FeverManager.Instance;
+
+        // 게이지 비율과 정수 %를 그린다
+        _fill.fillAmount = feverManager.GaugeRatio;
+        _percent.text = $"{feverManager.GaugePercent}%";
+
+        // 피버 중이면 피버 스프라이트와 배너를, 아니면 기본 스프라이트를 보인다
+        bool isActive = feverManager.IsActive;
+        _fill.sprite = isActive ? _feverFillSprite : _normalFillSprite;
+        _banner.SetActive(isActive);
     }
 }
