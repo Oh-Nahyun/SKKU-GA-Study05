@@ -5,8 +5,11 @@ using UnityEngine;
 // 출석 보상 테이블과 출석 상태를 들고, 오늘 받을 수 있는지 알려 주고 받으면 알리는 출석 매니저.
 public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 {
+    private const string LogInSceneName = "LogInScene";
+
     [SerializeField] private AttendanceRewardTableSO _rewardTable;
     private Attendance _attendance;
+    private IAttendanceRepository _repository;
 
     public DateTime Today => throw new NotImplementedException();
     public bool CanClaimToday => throw new NotImplementedException();
