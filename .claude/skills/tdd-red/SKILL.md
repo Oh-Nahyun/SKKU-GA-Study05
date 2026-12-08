@@ -1,7 +1,7 @@
 ---
 name: tdd-red
-description: test-scenarios로 승인된 docs/features/{기능}/issue-{N}.md의 시그니처와 테스트 시나리오를 읽어, 시그니처대로 NotImplementedException만 던지는 stub과 실패하는 NUnit EditMode 테스트를 만든다. "/tdd-red 1", "이슈 2 실패하는 테스트 만들어 줘", "레드 단계 해 줘"처럼 시나리오 승인 뒤, 구현 전에 쓴다. 구현은 하지 않는다.
-argument-hint: "[기능] <이슈 번호>  예: 1, attendance 2"
+description: test-scenarios로 승인된 docs/features/{기능}/issue-{N}.md의 시그니처와 테스트 시나리오를 읽어, 시그니처대로 NotImplementedException만 던지는 stub과 실패하는 NUnit EditMode 테스트를 만든다. "/tdd-red fever 1", "출석 이슈 2 실패하는 테스트 만들어 줘", "피버 이슈 1 레드 단계 해 줘"처럼 기능 이름을 먼저 써서 시나리오 승인 뒤, 구현 전에 쓴다. 구현은 하지 않는다.
+argument-hint: "[기능] <이슈 번호>  예: fever 1, attendance 2"
 ---
 
 # tdd-red
@@ -21,9 +21,9 @@ argument-hint: "[기능] <이슈 번호>  예: 1, attendance 2"
 
 ## 0. 입력 해석
 
-- `$ARGUMENTS`에서 이슈 번호 `N`을 읽는다. 기능 이름이 함께 있으면(`attendance 2`) 그 기능을 쓴다.
-- 기능 이름이 없으면 `docs/features/*/issue-{N}.md`를 찾는다. 하나뿐이면 그 기능을 쓰고, 여러 개면 어느 기능인지 묻는다.
-- **멈출 조건**: `issue-{N}.md`가 없거나, 상태가 "시나리오 승인됨"이 아니거나, 시나리오가 비어 있으면 아무것도 만들지 않고 `/test-scenarios {N}`을 먼저 하라고 알린다.
+- `$ARGUMENTS`는 `<기능> <번호>` 꼴이다(예: `fever 1`). 기능 이름은 `docs/features/` 아래 폴더 이름이다. 그 폴더가 없으면 있는 기능 폴더 목록을 보여 주고 묻는다.
+- 기능 이름 없이 번호만 있으면 `docs/features/` 아래 폴더를 센다. 폴더가 하나뿐일 때만 그 폴더를 쓰고, 여러 개면 어느 기능인지 묻는다. `issue-{N}.md`가 한 폴더에만 있더라도 번호로 기능을 짐작하지 않는다.
+- **멈출 조건**: `issue-{N}.md`가 없거나, 상태가 "시나리오 승인됨"이 아니거나, 시나리오가 비어 있으면 아무것도 만들지 않고 `/test-scenarios {기능} {N}`을 먼저 하라고 알린다.
 
 ## 1. 읽기
 

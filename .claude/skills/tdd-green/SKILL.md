@@ -1,7 +1,7 @@
 ---
 name: tdd-green
-description: tdd-red로 만든 실패하는 EditMode 테스트를 하나씩, 통과시키는 최소한의 구현만 써서 초록으로 만든다. 테스트 파일은 고치지 않고, 통과한 시나리오를 docs/features/{기능}/issue-{N}.md에서 [x]로 바꾼다. "/tdd-green 1", "이슈 2 테스트 통과시켜 줘", "그린 단계 해 줘"처럼 Red 확인 뒤에 쓴다.
-argument-hint: "[기능] <이슈 번호>  예: 1, attendance 2"
+description: tdd-red로 만든 실패하는 EditMode 테스트를 하나씩, 통과시키는 최소한의 구현만 써서 초록으로 만든다. 테스트 파일은 고치지 않고, 통과한 시나리오를 docs/features/{기능}/issue-{N}.md에서 [x]로 바꾼다. "/tdd-green fever 1", "출석 이슈 2 테스트 통과시켜 줘", "피버 이슈 1 그린 단계 해 줘"처럼 기능 이름을 먼저 써서 Red 확인 뒤에 쓴다.
+argument-hint: "[기능] <이슈 번호>  예: fever 1, attendance 2"
 ---
 
 # tdd-green
@@ -23,9 +23,10 @@ argument-hint: "[기능] <이슈 번호>  예: 1, attendance 2"
 
 ## 0. 입력 해석과 시작 조건
 
-- `$ARGUMENTS`에서 이슈 번호 `N`을 읽는다. 기능 이름이 함께 있으면(`attendance 2`) 그 기능을 쓴다. 없으면 `docs/features/*/issue-{N}.md`를 찾고, 여러 개면 묻는다.
+- `$ARGUMENTS`는 `<기능> <번호>` 꼴이다(예: `fever 1`). 기능 이름은 `docs/features/` 아래 폴더 이름이다. 그 폴더가 없으면 있는 기능 폴더 목록을 보여 주고 묻는다.
+- 기능 이름 없이 번호만 있으면 `docs/features/` 아래 폴더를 센다. 폴더가 하나뿐일 때만 그 폴더를 쓰고, 여러 개면 어느 기능인지 묻는다. `issue-{N}.md`가 한 폴더에만 있더라도 번호로 기능을 짐작하지 않는다.
 - 읽을 것: `issue-{N}.md`(시그니처, 실패하는 경우 표, 시나리오), 테스트 파일, stub 파일, `spec-fixed.md`(규칙의 근거), `CLAUDE.md` 코드 규칙, `.claude/rules/outgame.md` 또는 `ingame.md`, 같은 계층의 기존 구현(`Upgrade`, `UpgradeSpec`, `Currency`, `UpgradeManager`, `UpgradePlayerPrefsRepository`).
-- **멈출 조건**: `issue-{N}.md`가 없거나 시나리오가 승인되지 않았으면 `/test-scenarios {N}`, 테스트 파일이나 stub이 없으면 `/tdd-red {N}`을 먼저 하라고 알리고 아무것도 고치지 않는다.
+- **멈출 조건**: `issue-{N}.md`가 없거나 시나리오가 승인되지 않았으면 `/test-scenarios {기능} {N}`, 테스트 파일이나 stub이 없으면 `/tdd-red {기능} {N}`을 먼저 하라고 알리고 아무것도 고치지 않는다.
 
 ## 명령
 

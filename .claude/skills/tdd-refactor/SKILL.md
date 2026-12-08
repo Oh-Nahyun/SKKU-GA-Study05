@@ -1,7 +1,7 @@
 ---
 name: tdd-refactor
-description: tdd-green으로 테스트를 모두 통과시킨 뒤, 테스트가 통과하는 상태를 지키면서 이번 이슈에서 만들거나 바꾼 코드의 구조를 고친다. 중복·이름·단일 책임·불필요한 복잡도·규칙 위반을 점검해 고칠 목록을 승인받고, 하나씩 고칠 때마다 EditMode 테스트를 모두 돌린다. "/tdd-refactor 1", "이슈 2 리팩터링해 줘", "리팩터 단계 해 줘"처럼 Green 뒤에 쓴다. 새 기능은 넣지 않는다.
-argument-hint: "[기능] <이슈 번호>  예: 1, attendance 2"
+description: tdd-green으로 테스트를 모두 통과시킨 뒤, 테스트가 통과하는 상태를 지키면서 이번 이슈에서 만들거나 바꾼 코드의 구조를 고친다. 중복·이름·단일 책임·불필요한 복잡도·규칙 위반을 점검해 고칠 목록을 승인받고, 하나씩 고칠 때마다 EditMode 테스트를 모두 돌린다. "/tdd-refactor fever 1", "출석 이슈 2 리팩터링해 줘", "피버 이슈 1 리팩터 단계 해 줘"처럼 기능 이름을 먼저 써서 Green 뒤에 쓴다. 새 기능은 넣지 않는다.
+argument-hint: "[기능] <이슈 번호>  예: fever 1, attendance 2"
 ---
 
 # tdd-refactor
@@ -34,7 +34,9 @@ argument-hint: "[기능] <이슈 번호>  예: 1, attendance 2"
 
 ## 1. 규칙 읽기
 
-- `$ARGUMENTS`에서 이슈 번호 `N`을 읽는다. 기능 이름이 함께 있으면(`attendance 2`) 그 기능을 쓴다. 없으면 `docs/features/*/issue-{N}.md`를 찾고, 여러 개면 묻는다. 없으면 멈추고 알린다.
+- `$ARGUMENTS`는 `<기능> <번호>` 꼴이다(예: `fever 1`). 기능 이름은 `docs/features/` 아래 폴더 이름이다. 그 폴더가 없으면 있는 기능 폴더 목록을 보여 주고 묻는다.
+- 기능 이름 없이 번호만 있으면 `docs/features/` 아래 폴더를 센다. 폴더가 하나뿐일 때만 그 폴더를 쓰고, 여러 개면 어느 기능인지 묻는다. `issue-{N}.md`가 한 폴더에만 있더라도 번호로 기능을 짐작하지 않는다.
+- 정한 기능의 `issue-{N}.md`가 없으면 멈추고 알린다.
 - 읽을 것
   - `CLAUDE.md`: 코드 규칙(이름, 중괄호, 공백, `[SerializeField] private`, Unity 메서드에 `private`, 한국어 주석, `SingletonBehaviour<T>`, 매니저는 UI를 모름)
   - `.claude/rules/` 의 규칙 파일 전부(`outgame.md`, `ingame.md`). 이번 파일이 어느 규칙을 따르는지 정한다
@@ -46,7 +48,7 @@ argument-hint: "[기능] <이슈 번호>  예: 1, attendance 2"
 컴파일한 뒤 EditMode 테스트를 모두 돌린다.
 
 - 모두 통과하면 통과 수 `P`를 적어 두고 다음으로 간다.
-- 실패가 하나라도 있으면 **멈춘다.** 리팩터링은 초록에서만 한다. 실패 목록을 알리고 `/tdd-green {N}`을 먼저 하라고 한다.
+- 실패가 하나라도 있으면 **멈춘다.** 리팩터링은 초록에서만 한다. 실패 목록을 알리고 `/tdd-green {기능} {N}`을 먼저 하라고 한다.
 
 ## 3. 대상 파일 찾기
 
