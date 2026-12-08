@@ -35,6 +35,12 @@ public class UI_AttendancePopup : MonoBehaviour
 
         // 처음에는 닫힌 상태로 둔다
         Close();
+
+        // 게임에 들어올 때 한 번만, 오늘 받을 수 있으면 창을 저절로 연다
+        if (AttendanceManager.Instance.CanClaimToday)
+        {
+            Open();
+        }
     }
 
     private void OnDestroy()

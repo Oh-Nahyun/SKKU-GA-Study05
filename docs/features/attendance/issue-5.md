@@ -81,3 +81,17 @@ public class UI_AttendancePopup : MonoBehaviour
   - [ ] Given 자동으로 열린 창을 받지 않고 닫은 상태, When 같은 플레이 중에 계속 진행하면, Then 창이 다시 자동으로 열리지 않는다.
   - [ ] Given 받지 않고 닫은 상태, When Play를 다시 시작해 GameScene에 들어오면, Then 창이 다시 자동으로 열린다.
 - 참고: 2·4번째 조건의 「이미 받은」 상태가 Play를 다시 시작한 뒤에도 남으려면 이슈 3(계정별 저장)이 필요하다.
+
+## 화면 연결과 Play 확인 (2026-12-08)
+
+### 바꾼 것
+- `UI_AttendancePopup.Start`: 구독과 `Close()` 뒤에 `AttendanceManager.Instance.CanClaimToday`가 true면 `Open()`을 부른다(시그니처 그대로). 「자동으로 열었음」 상태는 들고 있지 않고, `Start`가 `GameScene`이 시작될 때 한 번만 불리는 것으로 「같은 플레이 중 다시 열지 않음」을 채운다(ADR-7).
+- EditMode 99/99 통과, 컴파일 오류 0, `dotnet format Tools/Lint/Lint.csproj --verify-no-changes --severity warn` 통과.
+
+### Play 확인 (Unity Editor, 테스트 계정 `wiring-d@example.com`)
+- 로그인은 Play 중 `LogInScene`에서 eval로 `LogInOrRegisterUseCase.Execute`를 부른 뒤 `GameScene`을 불러 들어갔다(로그인 화면에서 들어가는 것과 같은 `GameScene` 진입). 버튼은 `ExecuteEvents.pointerClickHandler`로 눌렀다.
+- [x] Given 오늘 아직 받지 않은 계정, When 로그인해 GameScene에 들어오면, Then 출석 창이 자동으로 열린다. — 새 계정으로 들어간 직후 eval: 팝업 `activeInHierarchy=True`, Slot1 `Highlight` 켜짐. 스크린샷 `issue5-auto-open.png`.
+- [x] Given 오늘 이미 받은 계정, When GameScene에 들어오면, Then 출석 창이 열리지 않는다. — 같은 계정으로 1일차를 받은 뒤(저장 값 1칸) Play를 멈췄다 다시 시작해 로그인·진입. eval: `CanClaimToday=False`, 팝업 `activeInHierarchy=False`.
+- [x] Given 자동으로 열린 창을 받지 않고 닫은 상태, When 같은 플레이 중에 계속 진행하면, Then 창이 다시 자동으로 열리지 않는다. — 자동으로 열린 창의 `CloseButton`을 누른 뒤(Time.time 8.8초) 약 8초 동안 여러 번 eval로 확인: `CanClaimToday=True`인데도 계속 `activeInHierarchy=False`. 스크린샷 `issue5-closed-stays.png`에서 게임 화면만 보임.
+- [x] Given 받지 않고 닫은 상태, When Play를 다시 시작해 GameScene에 들어오면, Then 창이 다시 자동으로 열린다. — 위 상태에서 Play를 멈췄다 다시 시작해 같은 계정으로 로그인·진입. eval: 팝업 `activeInHierarchy=True`(저장 값 칸 수 없음 = 아직 받지 않음).
+- 확인 뒤 테스트 계정의 PlayerPrefs 키를 지웠다. Console 오류 0.
