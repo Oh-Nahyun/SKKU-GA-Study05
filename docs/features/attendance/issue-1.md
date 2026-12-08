@@ -134,18 +134,18 @@ public class UI_AttendanceButton : MonoBehaviour
 ## 테스트 시나리오
 
 ### 정상
-- [ ] [정상] AttendanceReward.ToCurrency — 젬 10인 보상이면 젬 10인 재화를 돌려준다
-- [ ] [정상] AttendanceReward.ToCurrency — 골드 1000인 보상이면 골드 1000인 재화를 돌려준다
-- [ ] [정상] AttendanceRewardTableSO.Rewards — 보상 7줄을 넣으면 넣은 순서대로 7줄을 돌려준다
+- [x] [정상] AttendanceReward.ToCurrency — 젬 10인 보상이면 젬 10인 재화를 돌려준다
+- [x] [정상] AttendanceReward.ToCurrency — 골드 1000인 보상이면 골드 1000인 재화를 돌려준다
+- [x] [정상] AttendanceRewardTableSO.Rewards — 보상 7줄을 넣으면 넣은 순서대로 7줄을 돌려준다
 
 ### 경계
-- [ ] [경계] AttendanceReward.ToCurrency — 금액이 1인 보상이면 금액 1인 재화를 돌려준다
-- [ ] [경계] AttendanceRewardTableSO.Rewards — 아무 줄도 넣지 않으면 빈 목록을 돌려준다
+- [x] [경계] AttendanceReward.ToCurrency — 금액이 1인 보상이면 금액 1인 재화를 돌려준다
+- [x] [경계] AttendanceRewardTableSO.Rewards — 아무 줄도 넣지 않으면 빈 목록을 돌려준다
 
 ### 예외
-- [ ] [예외] AttendanceReward.ToCurrency — 금액이 0인 보상이면 ArgumentOutOfRangeException을 던진다
-- [ ] [예외] AttendanceReward.ToCurrency — 금액이 음수 10인 보상이면 ArgumentOutOfRangeException을 던진다
-- [ ] [예외] AttendanceReward.ToCurrency — 재화 종류가 Count인 보상이면 ArgumentOutOfRangeException을 던진다
+- [x] [예외] AttendanceReward.ToCurrency — 금액이 0인 보상이면 ArgumentOutOfRangeException을 던진다
+- [x] [예외] AttendanceReward.ToCurrency — 금액이 음수 10인 보상이면 ArgumentOutOfRangeException을 던진다
+- [x] [예외] AttendanceReward.ToCurrency — 재화 종류가 Count인 보상이면 ArgumentOutOfRangeException을 던진다
 
 ### 완료 조건 대조
 | 완료 조건 (EditMode) | 시나리오 |
