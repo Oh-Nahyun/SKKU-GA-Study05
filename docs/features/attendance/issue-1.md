@@ -95,7 +95,7 @@ public class UI_AttendancePopup : MonoBehaviour
 }
 ```
 
-창 루트는 켜 둔 채 `_window`만 껐다 켠다(이슈 5에서 `Start`가 자동 열기를 판단한다).
+`_window`에는 팝업 루트(`UI_AttendancePopup`)를 연결한다. 루트에 반투명 배경 Image가 있어 `Window`만 끄면 배경이 남기 때문이다. `Start`는 루트를 끄기 전에 실행되므로 이슈 5의 자동 열기 판단에 문제가 없다(Play 확인 중 변경).
 
 ### UI_AttendanceSlot
 출석 칸 하나에 일차, 재화 아이콘, 금액을 그리는 UI.
@@ -104,12 +104,13 @@ public class UI_AttendancePopup : MonoBehaviour
 public class UI_AttendanceSlot : MonoBehaviour
 {
     [SerializeField] private TextMeshProUGUI _dayText;
-    [SerializeField] private TextMeshProUGUI _amountText;
     [SerializeField] private Image _coinImage;
 
-    public void SetReward(int day, Currency reward, Sprite icon);   // _dayText = "{day}일차"
+    public void SetReward(int day, Currency reward, Sprite icon);   // _dayText = "{day}일차\n+{금액} {골드|젬}"
 }
 ```
+
+프리팹의 `Day` 텍스트는 Overflow가 Linked로 `Amount`와 묶여 있어, 둘째 줄(금액)이 `Amount` 자리에 보인다. 그래서 `Amount`는 코드에서 직접 쓰지 않는다(Play 확인 중 변경).
 
 ### UI_AttendanceButton
 HUD 출석 버튼을 누르면 출석 창을 연다.
@@ -127,7 +128,7 @@ public class UI_AttendanceButton : MonoBehaviour
 
 ### 정한 것
 - 금액 검증은 `AttendanceReward.ToCurrency()`에서 한다(`[Serializable]`이라 생성자로 막을 수 없다).
-- `Day` 텍스트에는 `"N일차"`만 넣고, 금액은 `Amount`에 넣는다.
+- ~~`Day` 텍스트에는 `"N일차"`만 넣고, 금액은 `Amount`에 넣는다.~~ → 프리팹 방식을 따라 `Day`에 `"N일차\n+금액 재화 이름"` 두 줄을 넣는다(Play 확인 중 변경, 사람이 결정).
 - 루비 보상은 검증에서 막지 않는다. 아이콘은 골드·젬만 둔다.
 - 씬 배치(`AttendanceManager`를 `--- Manager ---` 아래)와 Inspector 연결은 Editor에서 한다.
 
@@ -155,8 +156,15 @@ public class UI_AttendanceButton : MonoBehaviour
 | 시그니처에서 | [정상] 보상 7줄 순서, [경계] 빈 목록, [예외] 재화 종류 Count |
 
 ## Play로 확인
-- [ ] Given GameScene에 로그인해 들어온 상태, When HUD `AttendanceButton`을 누르면, Then `UI_AttendancePopup`이 열린다.
-- [ ] Given 출석 창이 열린 상태, When 칸을 보면, Then 1~7일차에 차례로 젬 10, 젬 20, 골드 1,000, 젬 50, 젬 100, 젬 500, 젬 1,000이 재화 아이콘과 함께 보인다.
-- [ ] Given 출석 창이 열린 상태, When `CloseButton`을 누르면, Then 창이 닫힌다.
-- [ ] Given 보상 테이블의 금액을 Inspector에서 바꾼 상태, When 창을 열면, Then 바뀐 금액이 보인다.
-- [ ] Given 보상 테이블이 7줄이 아니거나 빈 줄 또는 0 이하 금액이 있는 상태, When Play를 시작하면, Then Console에 무엇이 문제인지 적힌 오류가 난다.
+- [x] Given GameScene에 로그인해 들어온 상태, When HUD `AttendanceButton`을 누르면, Then `UI_AttendancePopup`이 열린다.
+- [x] Given 출석 창이 열린 상태, When 칸을 보면, Then 1~7일차에 차례로 젬 10, 젬 20, 골드 1,000, 젬 50, 젬 100, 젬 500, 젬 1,000이 재화 아이콘과 함께 보인다.
+- [x] Given 출석 창이 열린 상태, When `CloseButton`을 누르면, Then 창이 닫힌다.
+- [x] Given 보상 테이블의 금액을 Inspector에서 바꾼 상태, When 창을 열면, Then 바뀐 금액이 보인다.
+- [x] Given 보상 테이블이 7줄이 아니거나 빈 줄 또는 0 이하 금액이 있는 상태, When Play를 시작하면, Then Console에 무엇이 문제인지 적힌 오류가 난다.
+
+### 확인 기록 (2026-12-08, Unity Editor Play, 테스트 계정)
+- 버튼과 닫기는 EventSystem의 클릭 이벤트로 눌렀다. 도구의 가짜 마우스 입력(`simulate_pointer`)은 UI 모듈에 닿지 않아 쓰지 않았다.
+- 1,000은 프로젝트의 큰 숫자 표기(`NumberExtension`)로 `+1.00K 골드`, `+1.00K 젬`으로 보인다(HUD와 같은 규칙).
+- 1일차 체크, 2일차 강조는 프리팹의 기본 모습이다. 칸 상태 표시는 이슈 2에서 다룬다.
+- 금액 변경은 Play 중 에셋 1일차 금액을 77로 바꿔 `+77 젬`이 보이는 것을 확인하고 10으로 되돌렸다.
+- 테이블 오류: 테이블을 연결하지 않고 Play를 시작했을 때 Console에 `AttendanceRewardTableSO가 연결되지 않았습니다.`가 났다. 줄 수와 금액 오류는 Play 중 메모리 테이블(6줄, 2일차 금액 0)로 같은 검사를 돌려 `줄 수가 7줄이 아닙니다(지금 6줄) / 2일차: 출석 보상 금액은 0보다 커야 합니다.`를 확인했다.
