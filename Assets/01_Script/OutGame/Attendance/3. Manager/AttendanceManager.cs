@@ -2,10 +2,15 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// 출석 보상 테이블을 들고 일차별 보상을 알려 주는 출석 매니저.
+// 출석 보상 테이블과 출석 상태를 들고, 오늘 받을 수 있는지 알려 주고 받으면 알리는 출석 매니저.
 public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 {
     [SerializeField] private AttendanceRewardTableSO _rewardTable;
+    private Attendance _attendance;
+
+    public DateTime Today => throw new NotImplementedException();
+    public bool CanClaimToday => throw new NotImplementedException();
+    public event Action OnAttendanceChanged;
 
     protected override void Awake()
     {
@@ -32,6 +37,21 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
         // 그 일차 줄의 보상을 재화로 돌려준다
         return _rewardTable.Rewards[day - 1].ToCurrency();
+    }
+
+    public bool IsClaimed(int day)
+    {
+        throw new NotImplementedException();
+    }
+
+    public bool IsToday(int day)
+    {
+        throw new NotImplementedException();
+    }
+
+    public bool TryClaim()
+    {
+        throw new NotImplementedException();
     }
 
     private void ValidateRewardTable()

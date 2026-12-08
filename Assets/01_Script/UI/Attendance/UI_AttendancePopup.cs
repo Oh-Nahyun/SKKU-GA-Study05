@@ -1,8 +1,10 @@
+using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
 
-// 출석 창을 열고 닫으며 7칸에 보상을 그리는 UI.
+// 출석 창을 열고 닫으며 7칸에 보상과 받은 상태를 그리고, 수령 버튼으로 오늘 칸을 받는 UI.
 public class UI_AttendancePopup : MonoBehaviour
 {
     // 반투명 배경까지 함께 켜고 끄도록 자식 Window가 아니라 팝업 루트를 연결한다.
@@ -12,6 +14,11 @@ public class UI_AttendancePopup : MonoBehaviour
     [SerializeField] private UI_AttendanceSlot[] _slots;
     [SerializeField] private Sprite _goldIcon;
     [SerializeField] private Sprite _gemIcon;
+    [SerializeField] private Button _claimButton;
+    [SerializeField] private TextMeshProUGUI _messageText;
+
+    private readonly ClaimAttendanceUseCase _claimUseCase = new ClaimAttendanceUseCase();
+    private string _readyMessage;
 
     private void Start()
     {
@@ -49,6 +56,16 @@ public class UI_AttendancePopup : MonoBehaviour
     {
         // 창을 숨긴다
         _popupRoot.SetActive(false);
+    }
+
+    private void OnClaimButtonClicked()
+    {
+        throw new NotImplementedException();
+    }
+
+    private void Refresh()
+    {
+        throw new NotImplementedException();
     }
 
     private Sprite GetIcon(CurrencyType type)
