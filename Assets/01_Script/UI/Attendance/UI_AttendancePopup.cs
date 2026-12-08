@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -13,21 +12,53 @@ public class UI_AttendancePopup : MonoBehaviour
 
     private void Start()
     {
-        throw new NotImplementedException();
+        // 닫기 버튼 클릭을 받는다
+        _closeButton.onClick.AddListener(Close);
+
+        // 처음에는 닫힌 상태로 둔다
+        Close();
     }
 
     private void OnDestroy()
     {
-        throw new NotImplementedException();
+        // 닫기 버튼 구독을 해제한다
+        if (_closeButton != null)
+        {
+            _closeButton.onClick.RemoveListener(Close);
+        }
     }
 
     public void Open()
     {
-        throw new NotImplementedException();
+        // 칸마다 그 일차의 보상과 재화 아이콘을 그린다
+        for (int i = 0; i < _slots.Length; i++)
+        {
+            int day = i + 1;
+            Currency reward = AttendanceManager.Instance.GetReward(day);
+            _slots[i].SetReward(day, reward, GetIcon(reward.Type));
+        }
+
+        // 창을 보여 준다
+        _window.SetActive(true);
     }
 
     public void Close()
     {
-        throw new NotImplementedException();
+        // 창을 숨긴다
+        _window.SetActive(false);
+    }
+
+    private Sprite GetIcon(CurrencyType type)
+    {
+        // 골드와 젬만 아이콘이 있고, 다른 재화는 아이콘 없이 둔다
+        switch (type)
+        {
+            case CurrencyType.Gold:
+                return _goldIcon;
+            case CurrencyType.Gem:
+                return _gemIcon;
+            default:
+                return null;
+        }
     }
 }

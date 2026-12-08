@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,11 +9,16 @@ public class UI_AttendanceButton : MonoBehaviour
 
     private void Start()
     {
-        throw new NotImplementedException();
+        // 버튼을 누르면 출석 창을 연다
+        _button.onClick.AddListener(_popup.Open);
     }
 
     private void OnDestroy()
     {
-        throw new NotImplementedException();
+        // 버튼 구독을 해제한다
+        if (_button != null && _popup != null)
+        {
+            _button.onClick.RemoveListener(_popup.Open);
+        }
     }
 }
