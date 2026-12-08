@@ -1,0 +1,162 @@
+# 이슈 1. 출석 창 열기와 7칸 보상 표시
+
+- 이슈: `issues.md` 이슈 1
+- 관련: US-1, US-10, ADR-5
+- 상태: 시그니처 승인됨 / 시나리오 승인됨
+
+## 시그니처
+
+### 파일
+| 경로 | 종류 | 새로 / 변경 |
+| --- | --- | --- |
+| `Assets/01_Script/OutGame/Attendance/4. Domain/AttendanceReward.cs` | [Serializable] class (기획 값 한 줄) | 새로 |
+| `Assets/01_Script/OutGame/Attendance/4. Domain/AttendanceRewardTableSO.cs` | ScriptableObject | 새로 |
+| `Assets/01_Script/OutGame/Attendance/3. Manager/AttendanceManager.cs` | SingletonBehaviour | 새로 |
+| `Assets/01_Script/UI/Attendance/UI_AttendancePopup.cs` | MonoBehaviour | 새로 |
+| `Assets/01_Script/UI/Attendance/UI_AttendanceSlot.cs` | MonoBehaviour | 새로 |
+| `Assets/01_Script/UI/Attendance/UI_AttendanceButton.cs` | MonoBehaviour (이슈 1은 클릭만, RedDot은 이슈 6) | 새로 |
+| `Assets/07_Data/AttendanceRewardTable.asset` | 기획 에셋 — 테스트 통과 뒤 사람이 Editor에서 만듦 | 새로 |
+| `Assets/01_Script/Tests/Editor/Attendance/AttendanceRewardTests.cs` | 테스트 | 새로 |
+| `Assets/01_Script/Tests/Editor/Attendance/AttendanceRewardTableSOTests.cs` | 테스트 | 새로 |
+
+### AttendanceReward
+출석 칸 하나의 보상 기획 값. Inspector에서 넣고 코드에서는 읽기만 한다.
+
+```csharp
+[Serializable]
+public class AttendanceReward
+{
+    [SerializeField] private CurrencyType _currencyType;
+    [Min(0)]
+    [SerializeField] private double _amount;
+
+    public CurrencyType CurrencyType { get; }   // => _currencyType
+    public double Amount { get; }               // => _amount
+    public Currency ToCurrency();
+}
+```
+
+| 멤버 | 실패하는 경우 | 결과 |
+| --- | --- | --- |
+| ToCurrency | 금액 ≤ 0 | `ArgumentOutOfRangeException`(amount) |
+| ToCurrency | 금액이 NaN·무한대, 또는 정의되지 않은 재화 종류 | `ArgumentOutOfRangeException` (`Currency` 생성자가 던짐) |
+
+### AttendanceRewardTableSO
+출석 7칸의 보상 기획 값 목록을 담는 테이블 에셋.
+
+```csharp
+[CreateAssetMenu(fileName = "AttendanceRewardTable", menuName = "Data/Attendance Reward Table")]
+public class AttendanceRewardTableSO : ScriptableObject
+{
+    public const int DaysPerCycle = 7;
+    [SerializeField] private List<AttendanceReward> _rewards = new List<AttendanceReward>();
+
+    public IReadOnlyList<AttendanceReward> Rewards { get; }   // => _rewards
+}
+```
+
+SO 자체는 검증하지 않는다(`UpgradeSpecTableSO`와 같다). `DaysPerCycle`은 이슈 2의 `Attendance`가 그대로 쓴다.
+
+### AttendanceManager
+출석 보상 테이블을 들고 일차별 보상을 알려 주는 출석 매니저.
+
+```csharp
+public class AttendanceManager : SingletonBehaviour<AttendanceManager>
+{
+    [SerializeField] private AttendanceRewardTableSO _rewardTable;
+
+    protected override void Awake();          // base.Awake() → 중복이면 중단 → ValidateRewardTable()
+    public Currency GetReward(int day);        // day: 1 ~ DaysPerCycle
+    private void ValidateRewardTable();
+}
+```
+
+| 멤버 | 실패하는 경우 | 결과 |
+| --- | --- | --- |
+| Awake(ValidateRewardTable) | 테이블 미연결 / 줄 수 ≠ 7 / 빈 줄 / 금액 ≤ 0인 줄 | `InvalidOperationException`, 메시지에 몇 일차 줄이 왜 문제인지 |
+| GetReward | day < 1 또는 day > 7 | `ArgumentOutOfRangeException`(day) |
+
+### UI_AttendancePopup
+출석 창을 열고 닫으며 7칸에 보상을 그리는 UI.
+
+```csharp
+public class UI_AttendancePopup : MonoBehaviour
+{
+    [SerializeField] private GameObject _window;
+    [SerializeField] private Button _closeButton;
+    [SerializeField] private UI_AttendanceSlot[] _slots;   // Slot1 ~ Slot7 순서
+    [SerializeField] private Sprite _goldIcon;
+    [SerializeField] private Sprite _gemIcon;
+
+    private void Start();       // 닫기 버튼 구독, 처음에는 닫힌 상태
+    private void OnDestroy();   // 닫기 버튼 구독 해제
+    public void Open();         // 칸을 다시 그리고 _window를 켠다
+    public void Close();
+}
+```
+
+창 루트는 켜 둔 채 `_window`만 껐다 켠다(이슈 5에서 `Start`가 자동 열기를 판단한다).
+
+### UI_AttendanceSlot
+출석 칸 하나에 일차, 재화 아이콘, 금액을 그리는 UI.
+
+```csharp
+public class UI_AttendanceSlot : MonoBehaviour
+{
+    [SerializeField] private TextMeshProUGUI _dayText;
+    [SerializeField] private TextMeshProUGUI _amountText;
+    [SerializeField] private Image _coinImage;
+
+    public void SetReward(int day, Currency reward, Sprite icon);   // _dayText = "{day}일차"
+}
+```
+
+### UI_AttendanceButton
+HUD 출석 버튼을 누르면 출석 창을 연다.
+
+```csharp
+public class UI_AttendanceButton : MonoBehaviour
+{
+    [SerializeField] private Button _button;
+    [SerializeField] private UI_AttendancePopup _popup;
+
+    private void Start();       // _button.onClick → _popup.Open
+    private void OnDestroy();
+}
+```
+
+### 정한 것
+- 금액 검증은 `AttendanceReward.ToCurrency()`에서 한다(`[Serializable]`이라 생성자로 막을 수 없다).
+- `Day` 텍스트에는 `"N일차"`만 넣고, 금액은 `Amount`에 넣는다.
+- 루비 보상은 검증에서 막지 않는다. 아이콘은 골드·젬만 둔다.
+- 씬 배치(`AttendanceManager`를 `--- Manager ---` 아래)와 Inspector 연결은 Editor에서 한다.
+
+## 테스트 시나리오
+
+### 정상
+- [ ] [정상] AttendanceReward.ToCurrency — 젬 10인 보상이면 젬 10인 재화를 돌려준다
+- [ ] [정상] AttendanceReward.ToCurrency — 골드 1000인 보상이면 골드 1000인 재화를 돌려준다
+- [ ] [정상] AttendanceRewardTableSO.Rewards — 보상 7줄을 넣으면 넣은 순서대로 7줄을 돌려준다
+
+### 경계
+- [ ] [경계] AttendanceReward.ToCurrency — 금액이 1인 보상이면 금액 1인 재화를 돌려준다
+- [ ] [경계] AttendanceRewardTableSO.Rewards — 아무 줄도 넣지 않으면 빈 목록을 돌려준다
+
+### 예외
+- [ ] [예외] AttendanceReward.ToCurrency — 금액이 0인 보상이면 ArgumentOutOfRangeException을 던진다
+- [ ] [예외] AttendanceReward.ToCurrency — 금액이 음수 10인 보상이면 ArgumentOutOfRangeException을 던진다
+- [ ] [예외] AttendanceReward.ToCurrency — 재화 종류가 Count인 보상이면 ArgumentOutOfRangeException을 던진다
+
+### 완료 조건 대조
+| 완료 조건 (EditMode) | 시나리오 |
+| --- | --- |
+| Given 재화 종류와 0보다 큰 금액으로 만든 보상, When 그 보상의 재화를 읽으면, Then 같은 종류와 금액의 `Currency`가 나온다. | [정상] 젬 10, [정상] 골드 1000, [경계] 금액 1 |
+| Given 금액이 0 이하인 보상 값, When 보상을 만들면, Then 예외가 난다. | [예외] 금액 0, [예외] 금액 음수 10 (보상을 만들 때가 아니라 재화를 읽을 때 예외 — 「정한 것」 참고) |
+| 시그니처에서 | [정상] 보상 7줄 순서, [경계] 빈 목록, [예외] 재화 종류 Count |
+
+## Play로 확인
+- [ ] Given GameScene에 로그인해 들어온 상태, When HUD `AttendanceButton`을 누르면, Then `UI_AttendancePopup`이 열린다.
+- [ ] Given 출석 창이 열린 상태, When 칸을 보면, Then 1~7일차에 차례로 젬 10, 젬 20, 골드 1,000, 젬 50, 젬 100, 젬 500, 젬 1,000이 재화 아이콘과 함께 보인다.
+- [ ] Given 출석 창이 열린 상태, When `CloseButton`을 누르면, Then 창이 닫힌다.
+- [ ] Given 보상 테이블의 금액을 Inspector에서 바꾼 상태, When 창을 열면, Then 바뀐 금액이 보인다.
+- [ ] Given 보상 테이블이 7줄이 아니거나 빈 줄 또는 0 이하 금액이 있는 상태, When Play를 시작하면, Then Console에 무엇이 문제인지 적힌 오류가 난다.
