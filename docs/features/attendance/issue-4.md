@@ -117,3 +117,15 @@ public class Attendance
   - [경계] Attendance.TryClaim — 두 바퀴 연속으로 받으면 ClaimedCount가 7로 돌아온 뒤 다음 날 1이 된다
 - Refactor가 알리기만 한 것
   - Attendance.IsNewCycleDay가 안에서 CanClaim을 다시 불러 TryClaim·IsToday에서 CanClaim을 두 번 확인한다(동작 같음, 이득이 작아 그대로 둠)
+
+## 화면 연결과 Play 확인 (2026-12-08)
+
+### 바꾼 것
+- 코드 변경 없음. 7일 순환과 시계 되돌림 판정은 `Attendance`에 이미 있고, 이슈 2·3 화면 연결(`AttendanceManager`가 `Today`로 엔티티에 묻고 팝업이 `IsClaimed`/`IsToday`/`CanExecute`로 그림)로 화면에 그대로 드러난다.
+- EditMode 99/99 통과, 컴파일 오류 0.
+
+### Play 확인 (Unity Editor, 테스트 계정 `wiring-c@example.com`)
+- 기기 시계는 바꾸지 않았다. 대신 같은 상황을 저장 값으로 만들었다: Play 중 `LogInScene`에서 eval로 `LogInOrRegisterUseCase.Execute`를 부르고, PlayerPrefs의 `{이메일}_Attendance_ClaimedCount`·`{이메일}_Attendance_LastClaimDate`를 바꾼 뒤 `GameScene`을 불러 들어갔다(`AttendanceManager.Awake`가 그 값을 불러온다). 창은 HUD `AttendanceButton`에 `ExecuteEvents.pointerClickHandler`를 보내 열었다.
+- [x] Given 7일차를 받은 다음 날로 기기 시계를 맞춘 상태, When 창을 열면, Then 체크가 모두 지워지고 1일차가 강조된다. — 저장 값을 (7칸, 어제 `2026-12-07`)로 두고 들어감 = 7일차를 받은 다음 날. eval: 7칸 모두 `Check` 꺼짐, Slot1만 `Highlight` 켜짐, `ClaimButton` 활성, 문구 「오늘 출석 보상을 받으세요.」. 스크린샷(`issue4-cycle-reset.png`)에서 1일차만 노란 강조, 체크 없음.
+- [x] Given 오늘 받은 뒤 기기 시계를 하루 전으로 돌린 상태, When 창을 열면, Then `ClaimButton`이 비활성화되어 있다. — 위 창에서 `ClaimButton`을 눌러 1일차를 받고(저장 값 1칸, `2026-12-08`), 저장된 날짜를 내일 `2026-12-09`로 바꾼 뒤 `GameScene`을 다시 불러 들어감 = 오늘 받은 뒤 시계를 하루 전으로 돌린 것과 같은 비교(오늘 < 마지막으로 받은 날). eval: `CanClaimToday=False`, `interactable=False`, Slot1 체크, 강조 칸 없음, 문구 「내일 다시 와 주세요」. 스크린샷(`issue4-clock-back.png`)에서 버튼이 어두워짐.
+- 확인 뒤 테스트 계정의 PlayerPrefs 키를 지웠다. Console 오류 0.
