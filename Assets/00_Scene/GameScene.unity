@@ -882,6 +882,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceButton
   _button: {fileID: 67528336}
   _popup: {fileID: 1701049678}
+  _redDot: {fileID: 67528338}
+--- !u!1 &67528338 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2526500252365705811, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
+  m_PrefabInstance: {fileID: 67528334}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &70399603
 GameObject:
   m_ObjectHideFlags: 0
