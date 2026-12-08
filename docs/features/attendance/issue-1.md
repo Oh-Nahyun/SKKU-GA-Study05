@@ -141,19 +141,22 @@ public class UI_AttendanceButton : MonoBehaviour
 
 ### 경계
 - [x] [경계] AttendanceReward.ToCurrency — 금액이 1인 보상이면 금액 1인 재화를 돌려준다
+- [x] [경계] AttendanceReward.ToCurrency — 금액이 0.5인 보상이면 금액 0.5인 재화를 돌려준다
 - [x] [경계] AttendanceRewardTableSO.Rewards — 아무 줄도 넣지 않으면 빈 목록을 돌려준다
 
 ### 예외
 - [x] [예외] AttendanceReward.ToCurrency — 금액이 0인 보상이면 ArgumentOutOfRangeException을 던진다
 - [x] [예외] AttendanceReward.ToCurrency — 금액이 음수 10인 보상이면 ArgumentOutOfRangeException을 던진다
 - [x] [예외] AttendanceReward.ToCurrency — 재화 종류가 Count인 보상이면 ArgumentOutOfRangeException을 던진다
+- [x] [예외] AttendanceReward.ToCurrency — 금액이 무한대인 보상이면 ArgumentOutOfRangeException을 던진다
+- [x] [예외] AttendanceReward.ToCurrency — 금액이 NaN인 보상이면 ArgumentOutOfRangeException을 던진다
 
 ### 완료 조건 대조
 | 완료 조건 (EditMode) | 시나리오 |
 | --- | --- |
 | Given 재화 종류와 0보다 큰 금액으로 만든 보상, When 그 보상의 재화를 읽으면, Then 같은 종류와 금액의 `Currency`가 나온다. | [정상] 젬 10, [정상] 골드 1000, [경계] 금액 1 |
 | Given 금액이 0 이하인 보상 값, When 보상을 만들면, Then 예외가 난다. | [예외] 금액 0, [예외] 금액 음수 10 (보상을 만들 때가 아니라 재화를 읽을 때 예외 — 「정한 것」 참고) |
-| 시그니처에서 | [정상] 보상 7줄 순서, [경계] 빈 목록, [예외] 재화 종류 Count |
+| 시그니처에서 | [정상] 보상 7줄 순서, [경계] 빈 목록, [예외] 재화 종류 Count, [경계] 금액 0.5, [예외] 금액 무한대, [예외] 금액 NaN (ac-verifier 제안으로 추가) |
 
 ## Play로 확인
 - [x] Given GameScene에 로그인해 들어온 상태, When HUD `AttendanceButton`을 누르면, Then `UI_AttendancePopup`이 열린다.
@@ -168,3 +171,10 @@ public class UI_AttendanceButton : MonoBehaviour
 - 1일차 체크, 2일차 강조는 프리팹의 기본 모습이다. 칸 상태 표시는 이슈 2에서 다룬다.
 - 금액 변경은 Play 중 에셋 1일차 금액을 77로 바꿔 `+77 젬`이 보이는 것을 확인하고 10으로 되돌렸다.
 - 테이블 오류: 테이블을 연결하지 않고 Play를 시작했을 때 Console에 `AttendanceRewardTableSO가 연결되지 않았습니다.`가 났다. 줄 수와 금액 오류는 Play 중 메모리 테이블(6줄, 2일차 금액 0)로 같은 검사를 돌려 `줄 수가 7줄이 아닙니다(지금 6줄) / 2일차: 출석 보상 금액은 0보다 커야 합니다.`를 확인했다.
+
+### 추가 확인 기록 (2026-12-08, ac-verifier 제안)
+- 시나리오 3개(금액 0.5, 무한대, NaN)를 더했다. 기존 구현(`AttendanceReward.ToCurrency`의 `!(_amount > 0)`, `Currency` 생성자의 NaN·무한대 검사)이 이미 처리해 테스트가 처음부터 통과했다. Red는 거치지 않았고 Green에서 고친 코드는 없다. EditMode 40/40 통과.
+- 실제 `AttendanceRewardTable.asset`을 바꾼 채 Play를 시작해 로그인 → GameScene으로 들어가 Console을 확인했다. 확인 뒤 에셋은 백업으로 되돌렸다(git 차이 없음).
+  - 6줄 + 2일차 금액 0: `출석 보상 테이블이 잘못됐습니다. 줄 수가 7줄이 아닙니다(지금 6줄) / 2일차: 출석 보상 금액은 0보다 커야 합니다.`
+  - 7줄 중 5일차를 빈 줄(골드, 금액 0)로: `출석 보상 테이블이 잘못됐습니다. 5일차: 출석 보상 금액은 0보다 커야 합니다.`
+- `[Serializable]` 목록은 Inspector에서 null 줄을 만들 수 없어, Inspector의 「빈 줄」은 기본값(골드, 0) 줄로 나타난다. 코드의 null 검사는 그대로 둔다.
