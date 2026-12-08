@@ -82,7 +82,8 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 ```csharp
 public class UI_AttendancePopup : MonoBehaviour
 {
-    [SerializeField] private GameObject _window;
+    [FormerlySerializedAs("_window")]
+    [SerializeField] private GameObject _popupRoot;
     [SerializeField] private Button _closeButton;
     [SerializeField] private UI_AttendanceSlot[] _slots;   // Slot1 ~ Slot7 순서
     [SerializeField] private Sprite _goldIcon;
@@ -90,12 +91,14 @@ public class UI_AttendancePopup : MonoBehaviour
 
     private void Start();       // 닫기 버튼 구독, 처음에는 닫힌 상태
     private void OnDestroy();   // 닫기 버튼 구독 해제
-    public void Open();         // 칸을 다시 그리고 _window를 켠다
+    public void Open();         // 칸을 다시 그리고 _popupRoot를 켠다
     public void Close();
+    private Sprite GetIcon(CurrencyType type);
+    private static string GetCurrencyName(CurrencyType type);   // 재화 표시(아이콘·이름)는 팝업 한 곳에서 정한다
 }
 ```
 
-`_window`에는 팝업 루트(`UI_AttendancePopup`)를 연결한다. 루트에 반투명 배경 Image가 있어 `Window`만 끄면 배경이 남기 때문이다. `Start`는 루트를 끄기 전에 실행되므로 이슈 5의 자동 열기 판단에 문제가 없다(Play 확인 중 변경).
+`_popupRoot`에는 팝업 루트(`UI_AttendancePopup`)를 연결한다(리팩터링에서 `_window`에서 이름을 바꿨고, `FormerlySerializedAs`로 씬 연결은 그대로다). 루트에 반투명 배경 Image가 있어 `Window`만 끄면 배경이 남기 때문이다. `Start`는 루트를 끄기 전에 실행되므로 이슈 5의 자동 열기 판단에 문제가 없다(Play 확인 중 변경).
 
 ### UI_AttendanceSlot
 출석 칸 하나에 일차, 재화 아이콘, 금액을 그리는 UI.
@@ -106,7 +109,7 @@ public class UI_AttendanceSlot : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _dayText;
     [SerializeField] private Image _coinImage;
 
-    public void SetReward(int day, Currency reward, Sprite icon);   // _dayText = "{day}일차\n+{금액} {골드|젬}"
+    public void SetReward(int day, Currency reward, Sprite icon, string currencyName);   // _dayText = "{day}일차\n+{금액} {currencyName}"
 }
 ```
 
@@ -171,6 +174,10 @@ public class UI_AttendanceButton : MonoBehaviour
 - 1일차 체크, 2일차 강조는 프리팹의 기본 모습이다. 칸 상태 표시는 이슈 2에서 다룬다.
 - 금액 변경은 Play 중 에셋 1일차 금액을 77로 바꿔 `+77 젬`이 보이는 것을 확인하고 10으로 되돌렸다.
 - 테이블 오류: 테이블을 연결하지 않고 Play를 시작했을 때 Console에 `AttendanceRewardTableSO가 연결되지 않았습니다.`가 났다. 줄 수와 금액 오류는 Play 중 메모리 테이블(6줄, 2일차 금액 0)로 같은 검사를 돌려 `줄 수가 7줄이 아닙니다(지금 6줄) / 2일차: 출석 보상 금액은 0보다 커야 합니다.`를 확인했다.
+
+### 리팩터링 뒤 확인 (2026-12-08, `/tdd-refactor 1`)
+- `_window` → `_popupRoot`, 재화 이름을 `UI_AttendanceSlot`에서 `UI_AttendancePopup`으로 옮김, `AttendanceManager` 주석을 실제 동작(오류를 남김)에 맞춤. EditMode 40/40 통과.
+- Play에서 버튼으로 열기, 7칸(`+10 젬` … `+1.00K 젬`, 3일차만 골드 아이콘), 닫기가 리팩터링 전과 같음을 확인했다.
 
 ### 추가 확인 기록 (2026-12-08, ac-verifier 제안)
 - 시나리오 3개(금액 0.5, 무한대, NaN)를 더했다. 기존 구현(`AttendanceReward.ToCurrency`의 `!(_amount > 0)`, `Currency` 생성자의 NaN·무한대 검사)이 이미 처리해 테스트가 처음부터 통과했다. Red는 거치지 않았고 Green에서 고친 코드는 없다. EditMode 40/40 통과.
