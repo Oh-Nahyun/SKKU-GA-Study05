@@ -102,8 +102,8 @@ public class Fever
 
     public bool Tick(float deltaSeconds)
     {
-        // 피버 중이 아니거나 흐른 시간이 0 이하면 상태를 바꾸지 않는다
-        if (!IsActive || deltaSeconds <= 0f)
+        // 피버 중이 아니거나 흐른 시간이 0보다 크지 않으면(NaN 포함) 상태를 바꾸지 않는다
+        if (!IsActive || !(deltaSeconds > 0f))
         {
             return false;
         }

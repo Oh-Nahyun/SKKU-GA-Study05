@@ -475,6 +475,19 @@ public class FeverTests
         Assert.That((result, fever.RemainingSeconds), Is.EqualTo((false, 10f)));
     }
 
+    [Test]
+    public void 막_시작된_피버_50_10_2에서_Tick_NaN이면_false를_돌려주고_남은_시간이_10_그대로다()
+    {
+        // 준비: 50번 충전해 막 시작된 피버를 만든다.
+        Fever fever = CreateChargedFever(ClicksToFill, ClicksToFill);
+
+        // 실행: NaN초를 흘린다.
+        bool result = fever.Tick(float.NaN);
+
+        // 확인: false를 돌려주고 남은 시간이 10 그대로이며 아직 피버여야 한다.
+        Assert.That((result, fever.RemainingSeconds, fever.IsActive), Is.EqualTo((false, 10f, true)));
+    }
+
     // 기획 값 50·10·2로 피버를 시작한 뒤 Tick(10f)으로 끝낸 피버를 돌려준다.
     private static Fever CreateEndedFever()
     {
