@@ -40,6 +40,12 @@ public class Attendance
             return false;
         }
 
+        // 한 바퀴를 마친 다음 날이면 받은 칸 수를 0으로 돌린다.
+        if (IsNewCycleDay(today))
+        {
+            ClaimedCount = 0;
+        }
+
         // 받은 칸 수를 하나 올리고 오늘 날짜를 마지막으로 받은 날로 남긴다.
         ClaimedCount++;
         LastClaimDate = today.Date;
@@ -51,6 +57,12 @@ public class Attendance
         // 일차가 1부터 한 바퀴 칸 수 사이인지 검사한다.
         ValidateDay(day);
 
+        // 한 바퀴를 마친 다음 날이면 모든 칸이 받지 않은 칸이다.
+        if (IsNewCycleDay(today))
+        {
+            return false;
+        }
+
         // 받은 칸 수 이하의 일차는 받은 칸이다.
         return day <= ClaimedCount;
     }
@@ -60,8 +72,21 @@ public class Attendance
         // 일차가 1부터 한 바퀴 칸 수 사이인지 검사한다.
         ValidateDay(day);
 
-        // 오늘 받을 수 있고 받은 칸 바로 다음 일차면 오늘 받을 칸이다.
-        return CanClaim(today) && day == ClaimedCount + 1;
+        // 오늘 받을 수 없으면 오늘 받을 칸이 없다.
+        if (!CanClaim(today))
+        {
+            return false;
+        }
+
+        // 한 바퀴를 마친 다음 날이면 1일차가, 아니면 받은 칸 바로 다음 일차가 오늘 받을 칸이다.
+        int nextDay = IsNewCycleDay(today) ? 1 : ClaimedCount + 1;
+        return day == nextDay;
+    }
+
+    private bool IsNewCycleDay(DateTime today)
+    {
+        // 한 바퀴를 모두 받았고 오늘 받을 수 있으면 새 바퀴를 시작하는 날이다.
+        return ClaimedCount == AttendanceRewardTableSO.DaysPerCycle && CanClaim(today);
     }
 
     private static void ValidateDay(int day)
