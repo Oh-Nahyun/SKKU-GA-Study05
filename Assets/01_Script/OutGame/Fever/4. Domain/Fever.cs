@@ -43,6 +43,15 @@ public class Fever
         }
     }
 
+    public double DamageMultiplier
+    {
+        get
+        {
+            // 피버 중이면 기획 배율을, 충전 중이면 일반 대미지인 1을 돌려준다
+            return IsActive ? _damageMultiplier : 1;
+        }
+    }
+
     public Fever(int clicksToFill, float durationSeconds, double damageMultiplier)
     {
         // 가득 차는 클릭 수는 1 이상이어야 한다

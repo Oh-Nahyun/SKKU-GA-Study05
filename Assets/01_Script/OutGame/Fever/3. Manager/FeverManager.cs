@@ -10,6 +10,7 @@ public class FeverManager : SingletonBehaviour<FeverManager>
     public bool IsActive => throw new NotImplementedException();
     public float GaugeRatio => throw new NotImplementedException();
     public int GaugePercent => throw new NotImplementedException();
+    public double DamageMultiplier => throw new NotImplementedException();
     public event Action OnFeverChanged;
 
     protected override void Awake()

@@ -1,12 +1,13 @@
 using System;
 using NUnit.Framework;
 
-// 피버 엔티티가 수동 클릭 충전으로 게이지를 채우고 피버를 시작하며 게이지 비율과 %를 계산하는지 확인하는 테스트.
+// 피버 엔티티가 수동 클릭 충전으로 게이지를 채우고 피버를 시작하며 게이지 비율과 %, 대미지 배율을 계산하는지 확인하는 테스트.
 public class FeverTests
 {
     private const int ClicksToFill = 50;
     private const float DurationSeconds = 10f;
     private const double DamageMultiplier = 2;
+    private const double Tolerance = 1e-9;
 
     [Test]
     public void 기획_값_50_10_2로_새로_만들면_쌓인_클릭_수_0_남은_시간_0_피버_아님_게이지_비율_0_게이지_퍼센트_0이다()
@@ -216,6 +217,126 @@ public class FeverTests
 
         // 실행과 확인: 범위 예외가 나야 한다.
         Assert.Throws<ArgumentOutOfRangeException>(create);
+    }
+
+    [Test]
+    public void 기획_값_50_10_2로_새로_만든_피버이면_1이다()
+    {
+        // 준비: 기획 값 50·10·2로 피버를 새로 만든다.
+        Fever fever = new Fever(ClicksToFill, DurationSeconds, DamageMultiplier);
+
+        // 실행: 대미지 배율을 읽는다.
+        double multiplier = fever.DamageMultiplier;
+
+        // 확인: 1이어야 한다.
+        Assert.That(multiplier, Is.EqualTo(1).Within(Tolerance));
+    }
+
+    [Test]
+    public void 배율_2로_만든_피버_50_10_2를_50번_충전해_피버_중이면_2다()
+    {
+        // 준비: 배율 2로 만든 피버를 50번 충전해 피버 중으로 만든다.
+        Fever fever = CreateChargedFever(ClicksToFill, 2, ClicksToFill);
+
+        // 실행: 대미지 배율을 읽는다.
+        double multiplier = fever.DamageMultiplier;
+
+        // 확인: 2여야 한다.
+        Assert.That(multiplier, Is.EqualTo(2).Within(Tolerance));
+    }
+
+    [Test]
+    public void 배율_3으로_만든_피버_50_10_3을_50번_충전해_피버_중이면_3이다()
+    {
+        // 준비: 배율 3으로 만든 피버를 50번 충전해 피버 중으로 만든다.
+        Fever fever = CreateChargedFever(ClicksToFill, 3, ClicksToFill);
+
+        // 실행: 대미지 배율을 읽는다.
+        double multiplier = fever.DamageMultiplier;
+
+        // 확인: 3이어야 한다.
+        Assert.That(multiplier, Is.EqualTo(3).Within(Tolerance));
+    }
+
+    [Test]
+    public void 쌓인_클릭_수가_49인_피버_50_10_2이면_1이다_50번째_클릭은_일반_대미지()
+    {
+        // 준비: 쌓인 클릭 수가 49인 피버를 만든다.
+        Fever fever = CreateChargedFever(ClicksToFill, 49);
+
+        // 실행: 대미지 배율을 읽는다.
+        double multiplier = fever.DamageMultiplier;
+
+        // 확인: 1이어야 한다.
+        Assert.That(multiplier, Is.EqualTo(1).Within(Tolerance));
+    }
+
+    [Test]
+    public void 배율이_정확히_1인_피버_50_10_1을_50번_충전해_피버_중이면_1이다()
+    {
+        // 준비: 배율 1로 만든 피버를 50번 충전해 피버 중으로 만든다.
+        Fever fever = CreateChargedFever(ClicksToFill, 1, ClicksToFill);
+
+        // 실행: 대미지 배율을 읽는다.
+        double multiplier = fever.DamageMultiplier;
+
+        // 확인: 1이어야 한다.
+        Assert.That(multiplier, Is.EqualTo(1).Within(Tolerance));
+    }
+
+    [Test]
+    public void 배율_1_5로_만든_피버_50_10_1_5를_50번_충전해_피버_중이면_1_5다()
+    {
+        // 준비: 배율 1.5로 만든 피버를 50번 충전해 피버 중으로 만든다.
+        Fever fever = CreateChargedFever(ClicksToFill, 1.5, ClicksToFill);
+
+        // 실행: 대미지 배율을 읽는다.
+        double multiplier = fever.DamageMultiplier;
+
+        // 확인: 1.5여야 한다.
+        Assert.That(multiplier, Is.EqualTo(1.5).Within(Tolerance));
+    }
+
+    [Test]
+    public void 가득_차는_클릭_수_1인_피버_1_10_2를_한_번_충전하면_2다()
+    {
+        // 준비: 가득 차는 클릭 수가 1인 피버를 한 번 충전한다.
+        Fever fever = CreateChargedFever(1, 1);
+
+        // 실행: 대미지 배율을 읽는다.
+        double multiplier = fever.DamageMultiplier;
+
+        // 확인: 2여야 한다.
+        Assert.That(multiplier, Is.EqualTo(2).Within(Tolerance));
+    }
+
+    [Test]
+    public void 피버_중인_피버_50_10_2에서_충전해_TryCharge가_false이면_배율이_2_그대로다()
+    {
+        // 준비: 50번 충전해 피버 중인 피버를 만든다.
+        Fever fever = CreateChargedFever(ClicksToFill, ClicksToFill);
+
+        // 실행: 피버 중에 충전하고 대미지 배율을 읽는다.
+        bool result = fever.TryCharge();
+        double multiplier = fever.DamageMultiplier;
+
+        // 확인: false를 돌려주고 배율이 2 그대로여야 한다.
+        Assert.That((result, multiplier), Is.EqualTo((false, 2.0)));
+    }
+
+    // 배율이 damageMultiplier이고 가득 차는 클릭 수가 clicksToFill인 새 피버를 chargeCount번 충전해 돌려준다.
+    private static Fever CreateChargedFever(int clicksToFill, double damageMultiplier, int chargeCount)
+    {
+        // 기획 값으로 피버를 새로 만든다
+        Fever fever = new Fever(clicksToFill, DurationSeconds, damageMultiplier);
+
+        // 정한 횟수만큼 충전한다
+        for (int i = 0; i < chargeCount; i++)
+        {
+            fever.TryCharge();
+        }
+
+        return fever;
     }
 
     // 가득 차는 클릭 수가 clicksToFill인 새 피버를 chargeCount번 충전해 돌려준다.
