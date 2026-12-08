@@ -99,4 +99,25 @@ public class Fever
 
         return true;
     }
+
+    public bool Tick(float deltaSeconds)
+    {
+        // 피버 중이 아니거나 흐른 시간이 0 이하면 상태를 바꾸지 않는다
+        if (!IsActive || deltaSeconds <= 0f)
+        {
+            return false;
+        }
+
+        // 남은 시간이 다 지나면 피버를 끝내고 남는 시간은 버린다
+        if (deltaSeconds >= RemainingSeconds)
+        {
+            RemainingSeconds = 0f;
+            IsActive = false;
+            return true;
+        }
+
+        // 흐른 시간만큼 남은 시간을 줄인다
+        RemainingSeconds -= deltaSeconds;
+        return true;
+    }
 }

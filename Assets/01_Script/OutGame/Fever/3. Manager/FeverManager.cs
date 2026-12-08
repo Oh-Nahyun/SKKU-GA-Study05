@@ -22,4 +22,9 @@ public class FeverManager : SingletonBehaviour<FeverManager>
     {
         throw new NotImplementedException();
     }
+
+    private void Update()
+    {
+        throw new NotImplementedException();
+    }
 }
