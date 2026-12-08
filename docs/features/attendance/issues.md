@@ -24,7 +24,7 @@
 HUD의 출석 버튼으로 출석 창을 열고 닫는다. 창의 7칸에는 보상 테이블에서 읽은 일차, 재화 아이콘, 금액을 그린다. 아직 수령은 할 수 없다.
 
 - `4. Domain/AttendanceReward`, `AttendanceRewardTableSO` 추가
-- `Assets/07_Data/AttendanceRewardTable.asset` 생성: 젬 10 / 젬 20 / 골드 1,000 / 젬 50 / 젬 100 / 젬 500 / 젬 1,000
+- `Assets/07_Data/AttendanceRewardTable.asset`: 테스트 통과 뒤 사람이 Unity Editor에서 만든다. 값은 젬 10 / 젬 20 / 골드 1,000 / 젬 50 / 젬 100 / 젬 500 / 젬 1,000
 - `3. Manager/AttendanceManager` 추가: 보상 테이블을 `[SerializeField]`로 들고 Awake에서 검증, `GetReward(day)` 제공. GameScene `--- Manager ---` 아래에 배치
 - `UI/Attendance/UI_AttendancePopup`(열기·닫기), `UI_AttendanceSlot`(`Day`, `Amount`, `Coin` 그리기), HUD `AttendanceButton` 연결
 - 관련: US-1, US-10, ADR-5
