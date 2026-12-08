@@ -9,27 +9,14 @@ public class UI_AttendanceSlot : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _dayText;
     [SerializeField] private Image _coinImage;
 
-    public void SetReward(int day, Currency reward, Sprite icon)
+    // 재화마다 어떤 아이콘과 이름을 쓸지는 UI_AttendancePopup이 정해서 넘긴다.
+    public void SetReward(int day, Currency reward, Sprite icon, string currencyName)
     {
-        // 첫 줄에 일차, 둘째 줄에 금액과 재화 이름을 적는다
-        _dayText.text = $"{day}일차\n+{reward} {GetCurrencyName(reward.Type)}".TrimEnd();
+        // 첫 줄에 일차, 둘째 줄에 금액과 재화 이름을 적는다. 이름이 없으면 끝 공백을 지운다
+        _dayText.text = $"{day}일차\n+{reward} {currencyName}".TrimEnd();
 
         // 재화 아이콘을 바꾸고, 아이콘이 없으면 숨긴다
         _coinImage.sprite = icon;
         _coinImage.enabled = icon != null;
-    }
-
-    private static string GetCurrencyName(CurrencyType type)
-    {
-        // 골드와 젬만 이름을 적고, 다른 재화는 금액만 적는다
-        switch (type)
-        {
-            case CurrencyType.Gold:
-                return "골드";
-            case CurrencyType.Gem:
-                return "젬";
-            default:
-                return string.Empty;
-        }
     }
 }

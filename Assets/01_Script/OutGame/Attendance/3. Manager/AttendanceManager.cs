@@ -18,7 +18,7 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
             return;
         }
 
-        // 보상 테이블이 잘못됐으면 시작할 때 멈춘다
+        // 보상 테이블이 잘못됐으면 시작할 때 Console에 무엇이 문제인지 오류로 남긴다
         ValidateRewardTable();
     }
 
@@ -69,7 +69,7 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
             }
         }
 
-        // 하나라도 있으면 무엇이 문제인지 적어 멈춘다
+        // 하나라도 있으면 무엇이 문제인지 적어 예외를 던진다
         if (problems.Count > 0)
         {
             throw new InvalidOperationException($"출석 보상 테이블이 잘못됐습니다. {string.Join(" / ", problems)}");

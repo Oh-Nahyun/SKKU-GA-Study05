@@ -1,10 +1,13 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 // 출석 창을 열고 닫으며 7칸에 보상을 그리는 UI.
 public class UI_AttendancePopup : MonoBehaviour
 {
-    [SerializeField] private GameObject _window;
+    // 반투명 배경까지 함께 켜고 끄도록 자식 Window가 아니라 팝업 루트를 연결한다.
+    [FormerlySerializedAs("_window")]
+    [SerializeField] private GameObject _popupRoot;
     [SerializeField] private Button _closeButton;
     [SerializeField] private UI_AttendanceSlot[] _slots;
     [SerializeField] private Sprite _goldIcon;
@@ -35,17 +38,17 @@ public class UI_AttendancePopup : MonoBehaviour
         {
             int day = i + 1;
             Currency reward = AttendanceManager.Instance.GetReward(day);
-            _slots[i].SetReward(day, reward, GetIcon(reward.Type));
+            _slots[i].SetReward(day, reward, GetIcon(reward.Type), GetCurrencyName(reward.Type));
         }
 
         // 창을 보여 준다
-        _window.SetActive(true);
+        _popupRoot.SetActive(true);
     }
 
     public void Close()
     {
         // 창을 숨긴다
-        _window.SetActive(false);
+        _popupRoot.SetActive(false);
     }
 
     private Sprite GetIcon(CurrencyType type)
@@ -59,6 +62,20 @@ public class UI_AttendancePopup : MonoBehaviour
                 return _gemIcon;
             default:
                 return null;
+        }
+    }
+
+    private static string GetCurrencyName(CurrencyType type)
+    {
+        // 골드와 젬만 이름을 적고, 다른 재화는 금액만 적는다
+        switch (type)
+        {
+            case CurrencyType.Gold:
+                return "골드";
+            case CurrencyType.Gem:
+                return "젬";
+            default:
+                return string.Empty;
         }
     }
 }
