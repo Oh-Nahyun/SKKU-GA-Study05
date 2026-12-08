@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // 출석 보상 테이블과 출석 상태를 들고, 오늘 받을 수 있는지 알려 주고 받으면 알리는 출석 매니저.
 public class AttendanceManager : SingletonBehaviour<AttendanceManager>
@@ -11,8 +12,8 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     private Attendance _attendance;
     private IAttendanceRepository _repository;
 
-    public DateTime Today => throw new NotImplementedException();
-    public bool CanClaimToday => throw new NotImplementedException();
+    public DateTime Today => DateTime.Now.Date;
+    public bool CanClaimToday => _attendance.CanClaim(Today);
     public event Action OnAttendanceChanged;
 
     protected override void Awake()
@@ -28,6 +29,19 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
         // 보상 테이블이 잘못됐으면 시작할 때 Console에 무엇이 문제인지 오류로 남긴다
         ValidateRewardTable();
+
+        // 로그인한 이메일이 없으면 경고를 남기고 로그인 씬으로 돌아간다
+        string email = AccountManager.Instance != null ? AccountManager.Instance.Email : null;
+        if (string.IsNullOrEmpty(email))
+        {
+            Debug.LogWarning("로그인한 이메일이 없어 로그인 씬으로 돌아갑니다.");
+            SceneManager.LoadScene(LogInSceneName);
+            return;
+        }
+
+        // 그 이메일의 PlayerPrefs 저장소를 쓰고, 저장된 출석을 불러온다
+        _repository = new AttendancePlayerPrefsRepository(email);
+        _attendance = _repository.Load();
     }
 
     public Currency GetReward(int day)
@@ -44,17 +58,30 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
     public bool IsClaimed(int day)
     {
-        throw new NotImplementedException();
+        // 오늘 기준으로 그 일차가 받은 칸인지 출석에 묻는다
+        return _attendance.IsClaimed(day, Today);
     }
 
     public bool IsToday(int day)
     {
-        throw new NotImplementedException();
+        // 오늘 기준으로 그 일차가 오늘 받을 칸인지 출석에 묻는다
+        return _attendance.IsToday(day, Today);
     }
 
     public bool TryClaim()
     {
-        throw new NotImplementedException();
+        // 오늘 받을 수 없으면 저장하지 않고 실패한다
+        if (!_attendance.TryClaim(Today))
+        {
+            return false;
+        }
+
+        // 받은 상태를 저장한다
+        _repository.Save(_attendance);
+
+        // 출석이 바뀌었다고 알린다
+        OnAttendanceChanged?.Invoke();
+        return true;
     }
 
     private void ValidateRewardTable()

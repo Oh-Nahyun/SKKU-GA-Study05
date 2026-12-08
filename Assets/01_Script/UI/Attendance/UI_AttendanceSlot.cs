@@ -1,4 +1,3 @@
-using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -27,6 +26,12 @@ public class UI_AttendanceSlot : MonoBehaviour
 
     public void SetState(bool isClaimed, bool isToday)
     {
-        throw new NotImplementedException();
+        // 받은 칸이면 체크와 덮개를 켠다
+        _check.SetActive(isClaimed);
+        _doneCover.SetActive(isClaimed);
+
+        // 오늘 받을 칸이면 강조와 준비 배경을 켠다
+        _highlight.SetActive(isToday);
+        _readyBg.SetActive(isToday);
     }
 }

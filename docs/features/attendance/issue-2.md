@@ -234,3 +234,24 @@ public class UI_AttendanceSlot : MonoBehaviour
 | 커밋 | OK | 위 STOP의 `docs/harness-flow.excalidraw`는 사용자 파일이라 커밋에서 빼고, 사용자 지시로 이슈 2 파일만 커밋 |
 
 사람이 할 일은 위 「자율 루프 STOP」 절의 「사람이 할 일」과 같다.
+
+## 화면 연결과 Play 확인 (2026-12-08)
+
+### 바꾼 것
+- `AttendanceManager`: `Today`(`DateTime.Now.Date`), `CanClaimToday`, `IsClaimed`, `IsToday`를 출석 엔티티에 맡겨 구현. `TryClaim`은 성공하면 저장한 뒤 `OnAttendanceChanged`를 알린다(저장과 `Awake`는 이슈 3 절 참고).
+- `ClaimAttendanceUseCase`: `CanExecute`는 `CanClaimToday`. `Execute`는 `CanExecute`를 다시 확인 → `IsToday`가 true인 일차를 찾아 `GetReward` → `CurrencyManager.Add` → `AttendanceManager.TryClaim`. 오늘 칸을 찾지 못하면 false.
+- `UI_AttendancePopup`: `Start`에서 `MessageText`의 프리팹 기본 문구를 `_readyMessage`로 기억하고, `ClaimButton` 클릭과 `OnAttendanceChanged`를 구독(해제는 `OnDestroy`). `Open`이 칸 보상을 그린 뒤 `Refresh`를 부른다. `Refresh`는 칸 상태(`SetState`), `ClaimButton.interactable`, `MessageText`(받을 수 있으면 기본 문구, 아니면 「내일 다시 와 주세요」)를 그린다. 문구는 private const `TomorrowMessage`로 뒀다(public·protected 시그니처 변경 없음).
+- `UI_AttendanceSlot.SetState`: 받은 칸이면 `Check`·`DoneCover`, 오늘 칸이면 `Highlight`·`ReadyBg`를 켠다.
+- GameScene Inspector 연결: 이슈 1처럼 `UI_AttendancePopup`·`UI_AttendanceSlot`은 씬의 프리팹 인스턴스에 더한 컴포넌트라 씬에서 연결했다. `_claimButton` = `Window/ClaimButton`, `_messageText` = `Window/MessageText`, 칸마다 `_check` = `Check`, `_doneCover` = `Check/DoneCover`, `_highlight` = `Highlight`, `_readyBg` = `Highlight/ReadyBg`.
+  - `Slot7`에는 `ReadyBg`가 없고 같은 자리에 `Highlight/ReadyGlow`가 있어 그것을 `_readyBg`로 연결했다.
+  - 씬을 저장할 때 Unity가 다른 값도 다시 썼다: 팝업 칸들의 레이아웃이 정하는 RectTransform 값(앵커·크기·위치)이 0으로 바뀌었고, `GameManager`의 코드에 없는 옛 필드 `_clickPower`·`_autoPower`가 빠졌다. Play 화면(아래 스크린샷)은 이전과 같게 보인다.
+- 이슈 5의 자동 열기(`Start`에서 `CanClaimToday`면 `Open`)는 이번 범위가 아니라 넣지 않았다.
+- EditMode 99/99 통과, 컴파일 오류 0.
+
+### Play 확인 (Unity Editor, 테스트 계정 `wiring-a@example.com`)
+- 로그인은 Play 중 `LogInOrRegisterUseCase.Execute`를 eval로 부른 뒤 `GameScene`을 불러 들어갔다. 버튼은 이슈 1처럼 EventSystem의 클릭 이벤트(`ExecuteEvents.pointerClickHandler`)로 눌렀다.
+- [x] Given 처음 출석하는 계정, When 출석 창을 열면, Then 1일차 칸에 `Highlight`와 `ReadyBg`가 켜져 있다. — eval: Slot1 `Highlight`·`ReadyBg` 켜짐, 다른 칸은 모두 꺼짐, `ClaimButton` 활성, 문구 「오늘 출석 보상을 받으세요.」. 스크린샷에서 1일차가 노란 강조.
+- [x] Given 1일차가 강조된 창, When `ClaimButton`을 누르면, Then HUD 젬이 10 늘고 1일차 칸에 체크와 `DoneCover`가 켜진다. — eval: 젬 0 → 10, HUD 젬 텍스트 `10`, Slot1 `Check`·`DoneCover` 켜짐·강조 꺼짐. 스크린샷에서 1일차에 체크와 회색 덮개, HUD 젬 10.
+- [x] Given 오늘 이미 받은 상태, When 창을 보면, Then `ClaimButton`이 비활성화되고 `MessageText`가 "내일 다시 와 주세요"다. — eval: `interactable=False`, 문구 「내일 다시 와 주세요」. 스크린샷에서 버튼이 어두워짐.
+- [x] Given 수령 가능한 창, When `ClaimButton`을 빠르게 여러 번 누르면, Then 재화는 한 번만 늘어난다. — 한 프레임 안에 클릭 이벤트 5번을 보낸 뒤 `onClick.Invoke()`를 3번 더 불러도(비활성 버튼을 건너뛰는 경우) 젬은 10 그대로. PlayerPrefs 출석 칸 수 1, 날짜 `2026-12-08`.
+- 확인 뒤 테스트 계정 두 개(`wiring-a`, `wiring-b`)의 PlayerPrefs 키(`Auth_…`, `…_Currency_…`, `…_Attendance_…`)를 지웠다. Console 오류 0.

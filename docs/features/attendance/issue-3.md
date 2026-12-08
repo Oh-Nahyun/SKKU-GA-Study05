@@ -178,3 +178,15 @@ public class AttendancePlayerPrefsRepositoryTests
   - [예외] Load — 날짜가 "2026-12-08 15:30"이면 기본 출석(yyyy-MM-dd만 허용)
   - [경계] Save — 시스템 문화권이 달라도 "2026-12-08" 형식으로 저장
 - Refactor가 알리기만 한 것: AttendanceManager.LogInSceneName과 _repository는 Awake·TryClaim 구현 때 쓸 자리라 아직 쓰이지 않음
+
+## 화면 연결과 Play 확인 (2026-12-08)
+
+### 바꾼 것
+- `AttendanceManager.Awake`: 테이블 검증 뒤 `AccountManager.Instance.Email`을 확인하고, 없으면 `Debug.LogWarning` 후 `LogInScene`을 불러 출석을 만들지 않는다(`CurrencyManager`·`UpgradeManager`와 같은 방식). 있으면 `_repository = new AttendancePlayerPrefsRepository(email)`, `_attendance = _repository.Load()`.
+- `AttendanceManager.TryClaim`: `_attendance.TryClaim(Today)`가 성공하면 `_repository.Save(_attendance)` 뒤 `OnAttendanceChanged`. 실패하면 저장·알림 없이 false.
+- 나머지 화면 연결(UseCase, 팝업, 칸)은 issue-2.md의 같은 절에 적었다. EditMode 99/99 통과, 컴파일 오류 0.
+
+### Play 확인 (Unity Editor, 테스트 계정 `wiring-a@example.com`, `wiring-b@example.com`)
+- [x] Given 오늘 1일차를 받은 상태, When Play를 멈췄다 다시 시작해 같은 계정으로 들어가 창을 열면, Then 1일차가 체크되어 있고 `ClaimButton`이 비활성화되어 있다. — A로 1일차를 받고 Play를 멈춘 뒤 다시 시작해 A로 로그인·`GameScene` 진입, 창을 열어 eval: Slot1 `Check`·`DoneCover` 켜짐, 강조 칸 없음, `interactable=False`, 문구 「내일 다시 와 주세요」, 젬 10 유지.
+- [x] Given A 계정으로 1일차를 받은 상태, When B 계정으로 로그인해 창을 열면, Then B는 1일차가 오늘 받을 칸이다. — Play를 다시 시작해 B로 가입·로그인(이때 A의 `…_Attendance_ClaimedCount`는 1), 창을 열어 eval: Slot1 `Highlight`·`ReadyBg` 켜짐, 체크 없음, `interactable=True`, 문구 「오늘 출석 보상을 받으세요.」, 젬 0.
+- 확인 뒤 두 테스트 계정의 PlayerPrefs 키를 모두 지웠다.
