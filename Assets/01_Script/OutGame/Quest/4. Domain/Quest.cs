@@ -1,7 +1,7 @@
 using System;
 
 // 퀘스트 한 줄의 기획 값과 진행도·받음을 들고, 진행을 더하고 보상을 받는 규칙을 판정하는 엔티티.
-public class Quest
+public class Quest : IEquatable<Quest>
 {
     public QuestSpec Spec { get; }
 
@@ -79,5 +79,23 @@ public class Quest
         // 받은 상태로 바꾼다
         IsClaimed = true;
         return true;
+    }
+
+    public bool Equals(Quest other)
+    {
+        // Id가 같으면 같은 퀘스트다
+        return other != null && Id == other.Id;
+    }
+
+    public override bool Equals(object obj)
+    {
+        // Quest일 때만 Id로 비교한다
+        return obj is Quest other && Equals(other);
+    }
+
+    public override int GetHashCode()
+    {
+        // Id로 해시를 만든다
+        return Id.GetHashCode();
     }
 }

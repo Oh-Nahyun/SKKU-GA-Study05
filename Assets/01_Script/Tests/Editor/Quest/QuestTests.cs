@@ -177,4 +177,28 @@ public class QuestTests
         // 준비·실행·확인: 진행도 50인데 받은 상태로 만들면 예외가 나야 한다.
         Assert.Throws<ArgumentException>(() => new Quest(Tap100(), 50, true));
     }
+
+    [Test]
+    public void Id가_같으면_진행도가_달라도_같은_퀘스트다()
+    {
+        // 준비: 같은 Id로 진행도가 다른 퀘스트 둘을 만든다.
+        var first = new Quest(Tap100(), 10);
+        var second = new Quest(Tap100(), 50);
+
+        // 확인: 같은 퀘스트이고 해시도 같아야 한다.
+        Assert.That(first.Equals(second), Is.True);
+        Assert.That(first.GetHashCode(), Is.EqualTo(second.GetHashCode()));
+    }
+
+    [Test]
+    public void Id가_다르면_다른_퀘스트다()
+    {
+        // 준비: Id가 다른 퀘스트 둘을 만든다.
+        var tap = new Quest(Tap100());
+        var gold = new Quest(Gold1000());
+
+        // 확인: 다른 퀘스트여야 하고, null과도 같지 않아야 한다.
+        Assert.That(tap.Equals(gold), Is.False);
+        Assert.That(tap.Equals(null), Is.False);
+    }
 }
