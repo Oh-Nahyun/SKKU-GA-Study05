@@ -88,13 +88,13 @@ public class UI_QuestPopup : MonoBehaviour
             _items[i].transform.SetSiblingIndex(i);
         }
 
+        // 창을 먼저 보여 준다. 닫힌 창은 다시 그리지 않으므로 그리기 전에 켠다
+        _popupRoot.SetActive(true);
+
         // 항목 모습과 모두 받기 버튼, 초기화까지 남은 시간을 그린다
         Refresh();
         _resetTextTimer = 0f;
         RefreshResetText();
-
-        // 창을 보여 준다
-        _popupRoot.SetActive(true);
     }
 
     public void Close()
@@ -105,6 +105,12 @@ public class UI_QuestPopup : MonoBehaviour
 
     private void Refresh()
     {
+        // 창이 닫혀 있으면 그리지 않는다. 다음에 열 때 Open에서 다시 그린다
+        if (!_popupRoot.activeSelf)
+        {
+            return;
+        }
+
         // 항목마다 맡은 퀘스트의 지금 모습을 그린다
         foreach (UI_QuestItem item in _items)
         {
