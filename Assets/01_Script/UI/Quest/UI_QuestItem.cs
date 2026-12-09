@@ -29,6 +29,10 @@ public class UI_QuestItem : MonoBehaviour
     [SerializeField] private Sprite _goldIcon;
     [SerializeField] private Sprite _gemIcon;
 
+    [Header("진행 중·받기 가능 공통 모습")]
+    [SerializeField] private Sprite _defaultProgressBackground;
+    [SerializeField] private Sprite _defaultIconFrame;
+
     [Header("진행 중 모습")]
     [SerializeField] private Sprite _inProgressBackground;
     [SerializeField] private Sprite _inProgressButton;
@@ -48,15 +52,6 @@ public class UI_QuestItem : MonoBehaviour
 
     private readonly ClaimQuestUseCase _claimUseCase = new ClaimQuestUseCase();
     private string _questId;
-    private Sprite _defaultProgressBackground;
-    private Sprite _defaultIconFrame;
-
-    private void Awake()
-    {
-        // 진행 중·받기 가능일 때 쓸 진행 막대 배경과 아이콘 틀은 프리팹의 기본 모습을 기억해 둔다
-        _defaultProgressBackground = _progressBackground.sprite;
-        _defaultIconFrame = _iconFrame.sprite;
-    }
 
     private void Start()
     {
