@@ -9,6 +9,9 @@ public class ClaimQuestUseCase
 
     public bool Execute(string questId)
     {
+        // 자정이 지났으면 먼저 초기화해, 어제 받기 가능이던 퀘스트의 보상이 나가지 않게 한다
+        QuestManager.Instance.RefreshDay();
+
         // 실행 직전에 다시 받을 수 있는지 확인한다. 연타한 두 번째 호출은 여기서 멈춘다
         if (!CanExecute(questId))
         {

@@ -13,6 +13,9 @@ public class ClaimAllQuestsUseCase
 
     public bool Execute()
     {
+        // 자정이 지났으면 먼저 초기화해, 어제 받기 가능이던 퀘스트를 목록에 넣지 않는다
+        QuestManager.Instance.RefreshDay();
+
         // 실행 직전에 다시 받을 것이 있는지 확인한다
         if (!CanExecute())
         {

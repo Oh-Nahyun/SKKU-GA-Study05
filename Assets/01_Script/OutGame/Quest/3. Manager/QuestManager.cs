@@ -130,6 +130,12 @@ public class QuestManager : SingletonBehaviour<QuestManager>
         return true;
     }
 
+    public void RefreshDay()
+    {
+        // 지금 날짜로 하루가 바뀌었는지 확인하고, 바뀌었으면 초기화한다
+        ResetIfNewDay(DateTime.Now);
+    }
+
     public IReadOnlyList<string> GetClaimableIds()
     {
         // 받기 가능한 퀘스트의 Id를 줄 순서대로 돌려준다
