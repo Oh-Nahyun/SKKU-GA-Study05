@@ -27,10 +27,14 @@ public class Capybara : MonoBehaviour
         Debug.Log($"카피바라를 때렸다! (데미지 : {clickInfo.Damage})");
         CurrencyManager.Instance.Add(new Currency(CurrencyType.Gold, clickInfo.Damage));
 
-        // 직접 누른 클릭만 피버 게이지를 채운다
+        // 때려서 번 골드를 퀘스트에 보고한다(직접 누르기와 오리 자동 공격 모두, 피버 배율 포함)
+        QuestManager.Instance.Report(QuestGoalType.GoldEarned, clickInfo.Damage);
+
+        // 직접 누른 클릭만 피버 게이지를 채우고 누르기 퀘스트에 보고한다
         if (clickType == ClickType.Manul)
         {
             FeverManager.Instance.Charge();
+            QuestManager.Instance.Report(QuestGoalType.CapybaraTap, 1);
         }
 
         // 맞았을 때의 피드백에 클릭 정보를 넘겨 한꺼번에 재생한다

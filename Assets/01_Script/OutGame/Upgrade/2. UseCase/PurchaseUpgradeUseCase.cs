@@ -26,6 +26,13 @@ public class PurchaseUpgradeUseCase
             return false;
         }
 
-        return UpgradeManager.Instance.TryLevelUp(type);
+        // 레벨을 올리고, 올랐을 때만 업그레이드 퀘스트에 보고한다
+        if (!UpgradeManager.Instance.TryLevelUp(type))
+        {
+            return false;
+        }
+
+        QuestManager.Instance.Report(QuestGoalType.UpgradeLevelUp, 1);
+        return true;
     }
 }
