@@ -53,23 +53,23 @@ public class QuestPlayerPrefsRepository : IQuestRepository
 
     public DailyQuests Load(IReadOnlyList<QuestSpec> specs)
     {
-        // 기획 줄 목록이 잘못됐으면 무엇이 문제인지 적어 멈춘다
-        DailyQuests.Validate(specs);
+        // 진행도 0인 새 하루를 먼저 만든다. 기획 줄 목록 검증은 여기서 Domain이 맡는다
+        DailyQuests fresh = DailyQuests.CreateNew(specs, DateTime.MinValue);
 
         // 날짜 키가 없거나 읽히지 않으면 날짜 없이 모두 0인 상태를 돌려준다
         if (!TryLoadDate(out DateTime date))
         {
-            return new DailyQuests(specs, DateTime.MinValue);
+            return fresh;
         }
 
         // 줄마다 저장된 진행도와 받음을 읽어 퀘스트를 만든다. 깨진 퀘스트만 0으로 둔다
-        var quests = new List<Quest>(specs.Count);
-        foreach (QuestSpec spec in specs)
+        var quests = new List<Quest>(fresh.Quests.Count);
+        foreach (Quest quest in fresh.Quests)
         {
-            quests.Add(LoadQuest(spec));
+            quests.Add(LoadQuest(quest.Spec));
         }
 
-        return new DailyQuests(quests, date);
+        return DailyQuests.Restore(quests, date);
     }
 
     private string DateKey => _email + DateKeySuffix;

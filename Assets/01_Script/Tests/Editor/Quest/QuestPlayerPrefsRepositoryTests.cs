@@ -17,12 +17,12 @@ public class QuestPlayerPrefsRepositoryTests
         // 확정 스펙 표의 6줄
         return new List<QuestSpec>
         {
-            new QuestSpec("tap_100", "카피바라 100번 누르기", QuestGoalType.CapybaraTap, 100, CurrencyType.Gold, 200),
-            new QuestSpec("tap_1000", "카피바라 1,000번 누르기", QuestGoalType.CapybaraTap, 1000, CurrencyType.Gem, 30),
-            new QuestSpec("gold_1000", "골드 1,000 모으기", QuestGoalType.GoldEarned, 1000, CurrencyType.Gem, 10),
-            new QuestSpec("gold_50000", "골드 50,000 모으기", QuestGoalType.GoldEarned, 50000, CurrencyType.Gem, 30),
-            new QuestSpec("upgrade_5", "업그레이드 5번 하기", QuestGoalType.UpgradeLevelUp, 5, CurrencyType.Gem, 10),
-            new QuestSpec("upgrade_20", "업그레이드 20번 하기", QuestGoalType.UpgradeLevelUp, 20, CurrencyType.Gem, 30)
+            QuestSpecFactory.Create("tap_100", "카피바라 100번 누르기", QuestGoalType.CapybaraTap, 100, CurrencyType.Gold, 200),
+            QuestSpecFactory.Create("tap_1000", "카피바라 1,000번 누르기", QuestGoalType.CapybaraTap, 1000, CurrencyType.Gem, 30),
+            QuestSpecFactory.Create("gold_1000", "골드 1,000 모으기", QuestGoalType.GoldEarned, 1000, CurrencyType.Gem, 10),
+            QuestSpecFactory.Create("gold_50000", "골드 50,000 모으기", QuestGoalType.GoldEarned, 50000, CurrencyType.Gem, 30),
+            QuestSpecFactory.Create("upgrade_5", "업그레이드 5번 하기", QuestGoalType.UpgradeLevelUp, 5, CurrencyType.Gem, 10),
+            QuestSpecFactory.Create("upgrade_20", "업그레이드 20번 하기", QuestGoalType.UpgradeLevelUp, 20, CurrencyType.Gem, 30)
         };
     }
 
@@ -56,7 +56,7 @@ public class QuestPlayerPrefsRepositoryTests
     private static DailyQuests Dec8WithProgress()
     {
         // 기준 날짜 2026-12-08, tap_100 진행도 37.5, gold_1000은 받은 상태로 만든다.
-        var dailyQuests = new DailyQuests(SpecTable(), Dec8);
+        var dailyQuests = DailyQuests.CreateNew(SpecTable(), Dec8);
         dailyQuests.Report(QuestGoalType.CapybaraTap, 37.5);
         dailyQuests.Report(QuestGoalType.GoldEarned, 1000);
         dailyQuests.TryClaim("gold_1000");

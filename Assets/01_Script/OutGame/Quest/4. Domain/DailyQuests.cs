@@ -32,17 +32,25 @@ public class DailyQuests
         }
     }
 
-    public DailyQuests(IReadOnlyList<QuestSpec> specs, DateTime date)
+    private DailyQuests(IReadOnlyList<Quest> quests, DateTime date)
+    {
+        // 검증을 마친 퀘스트 목록과 기준 날짜를 든다
+        SetQuests(quests);
+        Date = date.Date;
+    }
+
+    // 기획 줄마다 진행도 0인 퀘스트로 새 하루를 만든다.
+    public static DailyQuests CreateNew(IReadOnlyList<QuestSpec> specs, DateTime date)
     {
         // 기획 줄 목록이 잘못됐으면 무엇이 문제인지 모두 적어 멈춘다
         Validate(specs);
 
-        // 줄 순서대로 진행도 0인 퀘스트를 만들고 기준 날짜를 정한다
-        SetQuests(CreateEmptyQuests(specs));
-        Date = date.Date;
+        // 줄 순서대로 진행도 0인 퀘스트를 만들어 담는다
+        return new DailyQuests(CreateEmptyQuests(specs), date);
     }
 
-    public DailyQuests(IReadOnlyList<Quest> quests, DateTime date)
+    // 저장해 둔 진행 상태 그대로의 퀘스트들로 하루를 되살린다.
+    public static DailyQuests Restore(IReadOnlyList<Quest> quests, DateTime date)
     {
         // 퀘스트 목록이 없으면 무엇을 들지 알 수 없다
         if (quests == null)
@@ -59,9 +67,8 @@ public class DailyQuests
 
         Validate(specs);
 
-        // 저장해 둔 진행 상태 그대로 퀘스트를 들고 기준 날짜를 정한다
-        SetQuests(quests);
-        Date = date.Date;
+        // 저장해 둔 진행 상태 그대로 담는다
+        return new DailyQuests(quests, date);
     }
 
     public bool TryResetIfNewDay(DateTime today)
@@ -173,7 +180,7 @@ public class DailyQuests
         return quests;
     }
 
-    public static void Validate(IReadOnlyList<QuestSpec> specs)
+    private static void Validate(IReadOnlyList<QuestSpec> specs)
     {
         // 줄 목록이 없거나 비었으면 퀘스트를 만들 수 없다
         if (specs == null || specs.Count == 0)

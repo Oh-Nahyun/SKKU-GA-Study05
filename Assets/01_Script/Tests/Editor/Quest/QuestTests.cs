@@ -7,13 +7,13 @@ public class QuestTests
     private static QuestSpec Tap100()
     {
         // 목표 100인 카피바라 누르기 퀘스트(보상 골드 200)
-        return new QuestSpec("tap_100", "카피바라 100번 누르기", QuestGoalType.CapybaraTap, 100, CurrencyType.Gold, 200);
+        return QuestSpecFactory.Create("tap_100", "카피바라 100번 누르기", QuestGoalType.CapybaraTap, 100, CurrencyType.Gold, 200);
     }
 
     private static QuestSpec Gold1000()
     {
         // 목표 1,000인 골드 모으기 퀘스트(보상 젬 10)
-        return new QuestSpec("gold_1000", "골드 1,000 모으기", QuestGoalType.GoldEarned, 1000, CurrencyType.Gem, 10);
+        return QuestSpecFactory.Create("gold_1000", "골드 1,000 모으기", QuestGoalType.GoldEarned, 1000, CurrencyType.Gem, 10);
     }
 
     [Test]

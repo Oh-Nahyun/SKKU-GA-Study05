@@ -12,7 +12,6 @@ public class QuestManager : SingletonBehaviour<QuestManager>
 
     private DailyQuests _dailyQuests;
     private IQuestRepository _repository;
-    private DateTime _lastCheckedDate;
 
     public IReadOnlyList<Quest> Quests => _dailyQuests.Quests;
 
@@ -43,13 +42,11 @@ public class QuestManager : SingletonBehaviour<QuestManager>
             return;
         }
 
-        // 테이블이 잘못됐으면 시작할 때 무엇이 문제인지 적어 멈춘다
+        // 테이블이 연결되지 않았으면 멈춘다. 줄 내용의 검증은 불러올 때 Domain이 한다
         if (_specTable == null)
         {
             throw new InvalidOperationException("QuestSpecTableSO가 연결되지 않았습니다.");
         }
-
-        DailyQuests.Validate(_specTable.Specs);
 
         // 로그인한 이메일이 없으면 경고를 남기고 로그인 씬으로 돌아간다
         string email = AccountManager.Instance != null ? AccountManager.Instance.Email : null;
@@ -65,13 +62,10 @@ public class QuestManager : SingletonBehaviour<QuestManager>
         _dailyQuests = _repository.Load(_specTable.Specs);
 
         // 앱을 끈 사이 자정이 지났으면(또는 저장된 날짜가 없으면) 오늘 기준으로 초기화하고 저장한다
-        DateTime now = DateTime.Now;
-        if (_dailyQuests.TryResetIfNewDay(now))
+        if (_dailyQuests.TryResetIfNewDay(DateTime.Now))
         {
             _repository.Save(_dailyQuests);
         }
-
-        _lastCheckedDate = now.Date;
     }
 
     private void Update()
@@ -82,15 +76,8 @@ public class QuestManager : SingletonBehaviour<QuestManager>
             return;
         }
 
-        // 날짜가 바뀐 프레임에만 자정 초기화를 확인한다
-        DateTime now = DateTime.Now;
-        if (now.Date == _lastCheckedDate)
-        {
-            return;
-        }
-
-        _lastCheckedDate = now.Date;
-        ResetIfNewDay(now);
+        // 기준 날짜보다 뒤의 날이 되면(자정을 넘기면) 초기화한다. 비교 한 번이라 매 프레임 확인한다
+        RefreshDay();
     }
 
     public Quest Get(string id)
@@ -102,22 +89,22 @@ public class QuestManager : SingletonBehaviour<QuestManager>
     public void Report(QuestGoalType goalType, double amount)
     {
         // 자정 직후의 행동이 어제 퀘스트에 더해지지 않도록 날짜부터 확인한다
-        ResetIfNewDay(DateTime.Now);
+        bool reset = _dailyQuests.TryResetIfNewDay(DateTime.Now);
 
-        // 그 목표 종류의 퀘스트에 진행을 더하고, 바뀐 것이 없으면 저장하지 않는다
-        if (!_dailyQuests.Report(goalType, amount))
+        // 그 목표 종류의 퀘스트에 진행을 더한다
+        bool progressed = _dailyQuests.Report(goalType, amount);
+
+        // 초기화나 진행 중 하나라도 바뀌었으면 한 번만 저장하고 알린다
+        if (reset || progressed)
         {
-            return;
+            SaveAndNotify();
         }
-
-        // 바뀐 진행을 저장하고 알린다
-        SaveAndNotify();
     }
 
     public bool TryClaim(string id)
     {
         // 어제 받기 가능이던 퀘스트를 자정 뒤에 받지 않도록 날짜부터 확인한다
-        ResetIfNewDay(DateTime.Now);
+        RefreshDay();
 
         // 받기 가능할 때만 받은 상태로 바꾼다
         if (!_dailyQuests.TryClaim(id))
@@ -132,8 +119,11 @@ public class QuestManager : SingletonBehaviour<QuestManager>
 
     public void RefreshDay()
     {
-        // 지금 날짜로 하루가 바뀌었는지 확인하고, 바뀌었으면 초기화한다
-        ResetIfNewDay(DateTime.Now);
+        // 기준 날짜보다 뒤의 날이면 초기화하고, 저장한 뒤 알린다
+        if (_dailyQuests.TryResetIfNewDay(DateTime.Now))
+        {
+            SaveAndNotify();
+        }
     }
 
     public IReadOnlyList<string> GetClaimableIds()
@@ -146,15 +136,6 @@ public class QuestManager : SingletonBehaviour<QuestManager>
     {
         // 화면에 보일 순서(받기 가능 → 진행 중 → 완료)를 돌려준다
         return _dailyQuests.GetDisplayOrder();
-    }
-
-    private void ResetIfNewDay(DateTime now)
-    {
-        // 기준 날짜보다 뒤의 날이면 초기화하고, 저장한 뒤 알린다
-        if (_dailyQuests.TryResetIfNewDay(now))
-        {
-            SaveAndNotify();
-        }
     }
 
     private void SaveAndNotify()

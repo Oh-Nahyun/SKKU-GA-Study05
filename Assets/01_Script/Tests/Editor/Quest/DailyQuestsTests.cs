@@ -16,12 +16,12 @@ public class DailyQuestsTests
         // 확정 스펙 표의 6줄
         return new List<QuestSpec>
         {
-            new QuestSpec("tap_100", "카피바라 100번 누르기", QuestGoalType.CapybaraTap, 100, CurrencyType.Gold, 200),
-            new QuestSpec("tap_1000", "카피바라 1,000번 누르기", QuestGoalType.CapybaraTap, 1000, CurrencyType.Gem, 30),
-            new QuestSpec("gold_1000", "골드 1,000 모으기", QuestGoalType.GoldEarned, 1000, CurrencyType.Gem, 10),
-            new QuestSpec("gold_50000", "골드 50,000 모으기", QuestGoalType.GoldEarned, 50000, CurrencyType.Gem, 30),
-            new QuestSpec("upgrade_5", "업그레이드 5번 하기", QuestGoalType.UpgradeLevelUp, 5, CurrencyType.Gem, 10),
-            new QuestSpec("upgrade_20", "업그레이드 20번 하기", QuestGoalType.UpgradeLevelUp, 20, CurrencyType.Gem, 30)
+            QuestSpecFactory.Create("tap_100", "카피바라 100번 누르기", QuestGoalType.CapybaraTap, 100, CurrencyType.Gold, 200),
+            QuestSpecFactory.Create("tap_1000", "카피바라 1,000번 누르기", QuestGoalType.CapybaraTap, 1000, CurrencyType.Gem, 30),
+            QuestSpecFactory.Create("gold_1000", "골드 1,000 모으기", QuestGoalType.GoldEarned, 1000, CurrencyType.Gem, 10),
+            QuestSpecFactory.Create("gold_50000", "골드 50,000 모으기", QuestGoalType.GoldEarned, 50000, CurrencyType.Gem, 30),
+            QuestSpecFactory.Create("upgrade_5", "업그레이드 5번 하기", QuestGoalType.UpgradeLevelUp, 5, CurrencyType.Gem, 10),
+            QuestSpecFactory.Create("upgrade_20", "업그레이드 20번 하기", QuestGoalType.UpgradeLevelUp, 20, CurrencyType.Gem, 30)
         };
     }
 
@@ -29,7 +29,7 @@ public class DailyQuestsTests
     public void 스펙_표_6줄로_만들면_줄_순서대로_진행도_0인_퀘스트_6개가_생긴다()
     {
         // 실행: 스펙 표 6줄로 만든다.
-        var dailyQuests = new DailyQuests(SpecTable(), Dec8);
+        var dailyQuests = DailyQuests.CreateNew(SpecTable(), Dec8);
 
         // 확인: 줄 순서대로 6개, 모두 진행 중 0이어야 한다.
         Assert.That(dailyQuests.Quests.Select(q => q.Id), Is.EqualTo(new[] { "tap_100", "tap_1000", "gold_1000", "gold_50000", "upgrade_5", "upgrade_20" }));
@@ -40,7 +40,7 @@ public class DailyQuestsTests
     public void 업그레이드_1을_보고하면_upgrade_5와_upgrade_20만_1이_되고_나머지는_0이다()
     {
         // 준비: 스펙 표 6줄로 만든다.
-        var dailyQuests = new DailyQuests(SpecTable(), Dec8);
+        var dailyQuests = DailyQuests.CreateNew(SpecTable(), Dec8);
 
         // 실행: 업그레이드 1번을 보고한다.
         bool changed = dailyQuests.Report(QuestGoalType.UpgradeLevelUp, 1);
@@ -56,7 +56,7 @@ public class DailyQuestsTests
     public void 번_골드_12345를_보고하면_gold_1000은_1000에서_멈추고_gold_50000은_12345다()
     {
         // 준비: 스펙 표 6줄로 만든다.
-        var dailyQuests = new DailyQuests(SpecTable(), Dec8);
+        var dailyQuests = DailyQuests.CreateNew(SpecTable(), Dec8);
 
         // 실행: 번 골드 12,345를 보고한다.
         dailyQuests.Report(QuestGoalType.GoldEarned, 12345);
@@ -71,7 +71,7 @@ public class DailyQuestsTests
     public void 그_종류의_퀘스트가_모두_진행_중이_아니면_보고해도_false다()
     {
         // 준비: 업그레이드 퀘스트 2개를 모두 목표까지 채운다.
-        var dailyQuests = new DailyQuests(SpecTable(), Dec8);
+        var dailyQuests = DailyQuests.CreateNew(SpecTable(), Dec8);
         dailyQuests.Report(QuestGoalType.UpgradeLevelUp, 20);
 
         // 실행: 업그레이드 1번을 더 보고한다.
@@ -85,7 +85,7 @@ public class DailyQuestsTests
     public void tap_100을_100까지_보고하면_HasClaimable이_false에서_true로_바뀐다()
     {
         // 준비: 모두 진행 중인 하루치 퀘스트를 만든다.
-        var dailyQuests = new DailyQuests(SpecTable(), Dec8);
+        var dailyQuests = DailyQuests.CreateNew(SpecTable(), Dec8);
         bool before = dailyQuests.HasClaimable;
 
         // 실행: 누르기 100번을 보고한다.
@@ -101,7 +101,7 @@ public class DailyQuestsTests
     public void 받기_가능한_퀘스트_하나만_받으면_HasClaimable은_false다()
     {
         // 준비: tap_100만 받기 가능하게 만든다.
-        var dailyQuests = new DailyQuests(SpecTable(), Dec8);
+        var dailyQuests = DailyQuests.CreateNew(SpecTable(), Dec8);
         dailyQuests.Report(QuestGoalType.CapybaraTap, 100);
 
         // 실행: tap_100을 받는다.
@@ -117,7 +117,7 @@ public class DailyQuestsTests
     public void 같은_퀘스트를_두_번_받으면_두_번째는_false다()
     {
         // 준비: tap_100을 받는다.
-        var dailyQuests = new DailyQuests(SpecTable(), Dec8);
+        var dailyQuests = DailyQuests.CreateNew(SpecTable(), Dec8);
         dailyQuests.Report(QuestGoalType.CapybaraTap, 100);
         dailyQuests.TryClaim("tap_100");
 
@@ -132,7 +132,7 @@ public class DailyQuestsTests
     public void tap_100_완료_gold_1000_받기_가능_나머지_진행_중이면_표시_순서는_받기_가능_진행_중_완료다()
     {
         // 준비: tap_100은 받아서 완료, gold_1000은 받기 가능, 나머지는 진행 중으로 만든다.
-        var dailyQuests = new DailyQuests(SpecTable(), Dec8);
+        var dailyQuests = DailyQuests.CreateNew(SpecTable(), Dec8);
         dailyQuests.Report(QuestGoalType.CapybaraTap, 100);
         dailyQuests.TryClaim("tap_100");
         dailyQuests.Report(QuestGoalType.GoldEarned, 1000);
@@ -148,7 +148,7 @@ public class DailyQuestsTests
     public void 없는_Id로_찾으면_예외가_난다()
     {
         // 준비: 스펙 표 6줄로 만든다.
-        var dailyQuests = new DailyQuests(SpecTable(), Dec8);
+        var dailyQuests = DailyQuests.CreateNew(SpecTable(), Dec8);
 
         // 실행·확인: 없는 Id로 찾으면 예외가 나야 한다.
         Assert.Throws<KeyNotFoundException>(() => dailyQuests.Get("nope"));
@@ -160,14 +160,14 @@ public class DailyQuestsTests
         // 준비: Id가 Tap-100인 줄, 같은 Id 두 줄, 목표 0인 줄을 넣는다.
         var specs = new List<QuestSpec>
         {
-            new QuestSpec("Tap-100", "대문자 하이픈", QuestGoalType.CapybaraTap, 100, CurrencyType.Gold, 200),
-            new QuestSpec("gold_1000", "골드 1", QuestGoalType.GoldEarned, 1000, CurrencyType.Gem, 10),
-            new QuestSpec("gold_1000", "골드 2", QuestGoalType.GoldEarned, 1000, CurrencyType.Gem, 10),
-            new QuestSpec("upgrade_0", "목표 0", QuestGoalType.UpgradeLevelUp, 0, CurrencyType.Gem, 10)
+            QuestSpecFactory.Create("Tap-100", "대문자 하이픈", QuestGoalType.CapybaraTap, 100, CurrencyType.Gold, 200),
+            QuestSpecFactory.Create("gold_1000", "골드 1", QuestGoalType.GoldEarned, 1000, CurrencyType.Gem, 10),
+            QuestSpecFactory.Create("gold_1000", "골드 2", QuestGoalType.GoldEarned, 1000, CurrencyType.Gem, 10),
+            QuestSpecFactory.Create("upgrade_0", "목표 0", QuestGoalType.UpgradeLevelUp, 0, CurrencyType.Gem, 10)
         };
 
         // 실행: 하루치 퀘스트를 만든다.
-        var exception = Assert.Throws<ArgumentException>(() => new DailyQuests(specs, Dec8));
+        var exception = Assert.Throws<ArgumentException>(() => DailyQuests.CreateNew(specs, Dec8));
 
         // 확인: 메시지에 세 문제가 모두 있어야 한다.
         Assert.That(exception.Message, Does.Contain("Tap-100"));
@@ -181,13 +181,13 @@ public class DailyQuestsTests
         // 준비: Id 빈 줄, 이름 빈 줄, 보상 0인 줄을 넣는다.
         var specs = new List<QuestSpec>
         {
-            new QuestSpec("", "Id 없음", QuestGoalType.CapybaraTap, 100, CurrencyType.Gold, 200),
-            new QuestSpec("no_name", " ", QuestGoalType.CapybaraTap, 100, CurrencyType.Gold, 200),
-            new QuestSpec("zero_reward", "보상 0", QuestGoalType.CapybaraTap, 100, CurrencyType.Gold, 0)
+            QuestSpecFactory.Create("", "Id 없음", QuestGoalType.CapybaraTap, 100, CurrencyType.Gold, 200),
+            QuestSpecFactory.Create("no_name", " ", QuestGoalType.CapybaraTap, 100, CurrencyType.Gold, 200),
+            QuestSpecFactory.Create("zero_reward", "보상 0", QuestGoalType.CapybaraTap, 100, CurrencyType.Gold, 0)
         };
 
         // 실행: 하루치 퀘스트를 만든다.
-        var exception = Assert.Throws<ArgumentException>(() => new DailyQuests(specs, Dec8));
+        var exception = Assert.Throws<ArgumentException>(() => DailyQuests.CreateNew(specs, Dec8));
 
         // 확인: 세 문제가 모두 있어야 한다.
         Assert.That(exception.Message, Does.Contain("Id가 비어"));
@@ -199,13 +199,13 @@ public class DailyQuestsTests
     public void 빈_테이블이면_예외가_난다()
     {
         // 실행·확인: 줄이 없는 테이블로 만들면 예외가 나야 한다.
-        Assert.Throws<ArgumentException>(() => new DailyQuests(new List<QuestSpec>(), Dec8));
+        Assert.Throws<ArgumentException>(() => DailyQuests.CreateNew(new List<QuestSpec>(), Dec8));
     }
 
     private static DailyQuests Dec8WithProgress()
     {
         // 기준 날짜 2026-12-08, tap_100 진행도 50, gold_1000은 받은 상태로 만든다.
-        var dailyQuests = new DailyQuests(SpecTable(), Dec8);
+        var dailyQuests = DailyQuests.CreateNew(SpecTable(), Dec8);
         dailyQuests.Report(QuestGoalType.CapybaraTap, 50);
         dailyQuests.Report(QuestGoalType.GoldEarned, 1000);
         dailyQuests.TryClaim("gold_1000");
@@ -279,7 +279,7 @@ public class DailyQuestsTests
     public void 날짜_없는_상태는_처음_확인한_날로_초기화된다()
     {
         // 준비: 날짜 없음(저장된 적 없음) 상태로 만든다.
-        var dailyQuests = new DailyQuests(SpecTable(), DateTime.MinValue);
+        var dailyQuests = DailyQuests.CreateNew(SpecTable(), DateTime.MinValue);
 
         // 실행: 2026-12-08로 확인한다.
         bool reset = dailyQuests.TryResetIfNewDay(Dec8);
