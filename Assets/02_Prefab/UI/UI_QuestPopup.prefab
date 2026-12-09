@@ -229,6 +229,7 @@ MonoBehaviour:
   _popupRoot: {fileID: 523116237244561386}
   _closeButton: {fileID: 5753531994610626609}
   _claimAllButton: {fileID: 3159925949886026162}
+  _resetText: {fileID: 6169433570138434590}
   _items:
   - {fileID: 1750029530606681688}
   - {fileID: 7230901569849375827}

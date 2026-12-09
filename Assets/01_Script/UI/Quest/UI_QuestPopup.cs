@@ -1,19 +1,25 @@
+using System;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 퀘스트 창을 열고 닫으며, 열 때 항목을 상태 순서로 놓고, 모두 받기 버튼을 다루는 UI.
+// 퀘스트 창을 열고 닫으며, 열 때 항목을 상태 순서로 놓고, 모두 받기 버튼과 초기화까지 남은 시간을 다루는 UI.
 public class UI_QuestPopup : MonoBehaviour
 {
+    private const float ResetTextInterval = 1f;
+
     // 반투명 배경까지 함께 켜고 끄도록 팝업 루트를 연결한다.
     [SerializeField] private GameObject _popupRoot;
     [SerializeField] private Button _closeButton;
     [SerializeField] private Button _claimAllButton;
+    [SerializeField] private TextMeshProUGUI _resetText;
 
     // QuestList/Content 아래에 미리 놓아 둔 항목들. 퀘스트 수와 같아야 한다.
     [SerializeField] private UI_QuestItem[] _items;
 
     private readonly ClaimAllQuestsUseCase _claimAllUseCase = new ClaimAllQuestsUseCase();
+    private float _resetTextTimer;
 
     private void Start()
     {
@@ -33,6 +39,20 @@ public class UI_QuestPopup : MonoBehaviour
 
         // 처음에는 닫힌 상태로 둔다
         Close();
+    }
+
+    private void Update()
+    {
+        // 1초가 지날 때까지 기다린다
+        _resetTextTimer += Time.unscaledDeltaTime;
+        if (_resetTextTimer < ResetTextInterval)
+        {
+            return;
+        }
+
+        // 타이머를 되돌리고 초기화까지 남은 시간을 다시 적는다
+        _resetTextTimer = 0f;
+        RefreshResetText();
     }
 
     private void OnDestroy()
@@ -68,8 +88,10 @@ public class UI_QuestPopup : MonoBehaviour
             _items[i].transform.SetSiblingIndex(i);
         }
 
-        // 항목 모습과 모두 받기 버튼을 그린다
+        // 항목 모습과 모두 받기 버튼, 초기화까지 남은 시간을 그린다
         Refresh();
+        _resetTextTimer = 0f;
+        RefreshResetText();
 
         // 창을 보여 준다
         _popupRoot.SetActive(true);
@@ -91,6 +113,13 @@ public class UI_QuestPopup : MonoBehaviour
 
         // 받을 것이 있을 때만 모두 받기를 누를 수 있다
         _claimAllButton.interactable = _claimAllUseCase.CanExecute();
+    }
+
+    private void RefreshResetText()
+    {
+        // 다음 자정까지 남은 시간을 "초기화까지 HH:MM:SS"로 적는다
+        TimeSpan remaining = QuestManager.Instance.TimeUntilReset;
+        _resetText.text = $"초기화까지 {(int)remaining.TotalHours:00}:{remaining.Minutes:00}:{remaining.Seconds:00}";
     }
 
     private void OnClaimAllButtonClicked()
