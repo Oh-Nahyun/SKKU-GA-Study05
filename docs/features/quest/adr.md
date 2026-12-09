@@ -159,6 +159,7 @@ Assets/07_Data/QuestSpecTable.asset
   - **`Update`에서 날짜가 바뀐 프레임**: 플레이 중 자정을 처리한다. 마지막으로 본 날짜(`DateTime.Now.Date`)와 다를 때만 부른다.
 - true면 저장하고 `OnQuestChanged`를 낸다. 그러면 창이 열려 있어도 그 자리에서 0으로 바뀌고 `RedDot`이 꺼진다.
 - `Report`와 `TryClaim`도 먼저 `TryResetIfNewDay`를 거친다. 자정 직후의 클릭이 어제 퀘스트에 더해지지 않게 하기 위해서다.
+- 받기 UseCase는 보상을 지급하기 전에 `QuestManager.RefreshDay()`로 날짜부터 맞춘다(ADR-7). `TryClaim` 안의 확인만으로는 보상이 이미 지급된 뒤라 늦기 때문이다.
 - `ResetText`에 쓸 남은 시간은 `QuestManager.TimeUntilReset`(다음 자정 − 지금)으로 내보낸다. UI는 1초마다 읽는다.
 
 - `RedDot`은 `OnQuestChanged`로만 갱신한다. 출석처럼 1초마다 확인하지 않는다. `ResetText`의 1초 갱신은 화면 표시이므로 UI(`UI_QuestPopup.Update`)가 한다.
@@ -273,7 +274,7 @@ Assets/07_Data/QuestSpecTable.asset
 | `{이메일}_Quest_{Id}_Claimed` | 받음 0/1 |
 
 - 불러오기 규칙
-  - 날짜 키가 없거나 읽히지 않으면 **오늘 날짜에 모두 0**인 `DailyQuests`를 돌려준다.
+  - 날짜 키가 없거나 읽히지 않으면 **날짜 없음(`DateTime.MinValue`)에 모두 0**인 `DailyQuests`를 돌려준다. 저장소는 시계를 읽지 않는다. 불러온 직후 Manager의 `TryResetIfNewDay(오늘)`가 날짜를 오늘로 정하므로, 화면에는 오늘 처음 시작하는 상태로 보인다.
   - 퀘스트별 값이 없거나 깨졌으면(음수, NaN, 숫자 아님) 그 퀘스트만 0과 false로 둔다.
   - 진행도가 목표보다 크면 목표로 맞춘다.
   - 받음이 1인데 진행도가 목표보다 작으면 그 퀘스트를 0과 false로 둔다.
@@ -316,10 +317,10 @@ Assets/07_Data/QuestSpecTable.asset
 ### 결정
 - `ClaimQuestUseCase`
   - `CanExecute(string questId)`: 그 퀘스트가 `Claimable`인지 `QuestManager`에 묻는다.
-  - `Execute(string questId)`: `CanExecute`를 다시 확인한다. 그다음 **`CurrencyManager.Add(보상)`을 먼저** 하고 `QuestManager.TryClaim(questId)`로 받음을 저장한다.
+  - `Execute(string questId)`: 먼저 `QuestManager.RefreshDay()`로 자정이 지났는지 확인한다(지났으면 초기화). 그다음 `CanExecute`를 다시 확인하고, **`CurrencyManager.Add(보상)`을 먼저** 한 뒤 `QuestManager.TryClaim(questId)`로 받음을 저장한다. 날짜를 먼저 맞추지 않으면, 자정이 바뀐 프레임에 누른 받기가 어제 퀘스트의 보상을 지급할 수 있다.
 - `ClaimAllQuestsUseCase`
   - `CanExecute()`: `QuestManager.HasClaimable`이다.
-  - `Execute()`: 받기 가능한 Id 목록을 먼저 복사한 뒤, 하나씩 `ClaimQuestUseCase.Execute`를 부른다.
+  - `Execute()`: 먼저 `QuestManager.RefreshDay()`로 날짜를 맞춘다. 그다음 받기 가능한 Id 목록을 복사한 뒤, 하나씩 `ClaimQuestUseCase.Execute`를 부른다.
 - 퀘스트 보상 골드는 `Report`를 부르지 않는다(ADR-2). 그래서 "골드 모으기"에 더해지지 않는다.
 - 연타 방지는 `Quest.TryClaim`과 `CanExecute` 재확인이 맡는다. 같은 프레임에 두 번 눌러도 두 번째는 `Claimable`이 아니어서 지급 전에 멈춘다.
 
@@ -364,7 +365,7 @@ Assets/07_Data/QuestSpecTable.asset
   - `Open()`
     - `UI_QuestItem` 6개는 Editor에서 `QuestList/Content` 아래에 미리 놓아 두고 Inspector 목록으로 받는다. 코드로 항목을 만들지 않는다.
     - `QuestManager.GetDisplayOrder()`(Domain `DailyQuests.GetDisplayOrder()`: 상태 우선순위, 그다음 테이블 순서)로 받은 Id 순서대로 항목에 `Bind`하고 `SetSiblingIndex`로 자리를 정한다.
-  - 창이 열려 있는 동안 `OnQuestChanged`를 받으면 항목의 모습만 Refresh하고 순서는 바꾸지 않는다.
+  - 창이 열려 있는 동안 `OnQuestChanged`를 받으면 항목의 모습만 Refresh하고 순서는 바꾸지 않는다. 창이 닫혀 있으면 Refresh하지 않는다. `Open`이 창을 먼저 켠 뒤 다시 그린다.
   - `Update`에서 1초마다 `QuestManager.TimeUntilReset`으로 `ResetText`("초기화까지 HH:MM:SS")를 갱신한다.
   - `ClaimAllButton.interactable = ClaimAllQuestsUseCase.CanExecute()`로 두고, 누르면 `Execute()`를 부른다.
   - `CloseButton`을 누르면 닫는다.

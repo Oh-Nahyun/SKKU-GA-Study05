@@ -126,8 +126,9 @@ HUD 버튼으로 퀘스트 창을 열고, 플레이하면 진행도가 실시간
 - Given 같은 상태, When `TryResetIfNewDay(2026-12-12)`(며칠 뒤), Then true이고 모두 초기화된다.
 - Given 기준 날짜 `2026-12-08`, When `TryResetIfNewDay(2026-12-07)`(시계를 되돌림), Then false이고 아무것도 바뀌지 않는다.
 - Given 계정 A로 `tap_100` 진행도 37.5·`gold_1000` 받음·날짜 `2026-12-08`을 저장, When 계정 A로 불러옴, Then 값이 모두 같다.
-- Given 계정 A로 저장, When 계정 B로 불러옴, Then 오늘 날짜에 모두 0인 기본 상태다.
-- Given 날짜 키가 `abc`, When 불러옴, Then 오늘 날짜에 모두 0인 기본 상태다.
+- Given 계정 A로 저장, When 계정 B로 불러옴, Then 날짜 없음(`DateTime.MinValue`)에 모두 0인 기본 상태다.
+- Given 날짜 키가 `abc`, When 불러옴, Then 날짜 없음(`DateTime.MinValue`)에 모두 0인 기본 상태다.
+- Given 날짜 없음(`DateTime.MinValue`)인 `DailyQuests`, When `TryResetIfNewDay(오늘)`, Then true이고 기준 날짜가 오늘이 된다.
 - Given `tap_100`의 진행도 키만 `-3`(또는 숫자가 아님), When 불러옴, Then `tap_100`만 0·받음 false이고 나머지는 저장한 값이다.
 - Given `tap_100`이 받음 1인데 진행도 50(목표 미달), When 불러옴, Then `tap_100`은 0·받음 false다.
 - 모든 저장소 테스트는 끝날 때 자기가 쓴 키를 지운다.
