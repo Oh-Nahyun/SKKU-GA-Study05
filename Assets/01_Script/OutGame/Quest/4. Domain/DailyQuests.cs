@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 
-// 하루치 퀘스트 목록을 들고, 목표 종류별 보고·받기·표시 순서처럼 여러 퀘스트를 함께 보는 규칙을 판정하는 엔티티.
+// 기준 날짜와 하루치 퀘스트 목록을 들고, 자정 초기화·목표 종류별 보고·받기·표시 순서처럼 여러 퀘스트를 함께 보는 규칙을 판정하는 엔티티.
 public class DailyQuests
 {
     private static readonly Regex IdPattern = new Regex("^[a-z0-9_]+$");
@@ -11,6 +11,9 @@ public class DailyQuests
     private readonly Dictionary<string, Quest> _questsById = new Dictionary<string, Quest>();
 
     public IReadOnlyList<Quest> Quests => _quests;
+
+    // 이 진행 상태가 어느 날의 것인지. 날짜가 없으면 DateTime.MinValue이고, 다음 초기화 때 그날로 정해진다.
+    public DateTime Date { get; private set; }
 
     public bool HasClaimable
     {
@@ -29,18 +32,56 @@ public class DailyQuests
         }
     }
 
-    public DailyQuests(IReadOnlyList<QuestSpec> specs)
+    public DailyQuests(IReadOnlyList<QuestSpec> specs, DateTime date)
     {
         // 기획 줄 목록이 잘못됐으면 무엇이 문제인지 모두 적어 멈춘다
         Validate(specs);
 
-        // 줄 순서대로 진행도 0인 퀘스트를 만든다
-        foreach (QuestSpec spec in specs)
+        // 줄 순서대로 진행도 0인 퀘스트를 만들고 기준 날짜를 정한다
+        SetQuests(CreateEmptyQuests(specs));
+        Date = date.Date;
+    }
+
+    public DailyQuests(IReadOnlyList<Quest> quests, DateTime date)
+    {
+        // 퀘스트 목록이 없으면 무엇을 들지 알 수 없다
+        if (quests == null)
         {
-            var quest = new Quest(spec);
-            _quests.Add(quest);
-            _questsById.Add(spec.Id, quest);
+            throw new ArgumentNullException(nameof(quests), "퀘스트 목록이 없습니다.");
         }
+
+        // 퀘스트들의 기획 줄이 잘못됐으면 무엇이 문제인지 모두 적어 멈춘다
+        var specs = new List<QuestSpec>(quests.Count);
+        foreach (Quest quest in quests)
+        {
+            specs.Add(quest?.Spec);
+        }
+
+        Validate(specs);
+
+        // 저장해 둔 진행 상태 그대로 퀘스트를 들고 기준 날짜를 정한다
+        SetQuests(quests);
+        Date = date.Date;
+    }
+
+    public bool TryResetIfNewDay(DateTime today)
+    {
+        // 기준 날짜와 같은 날이거나 그보다 앞선 날(시계를 되돌림)이면 아무것도 바꾸지 않는다
+        if (today.Date <= Date)
+        {
+            return false;
+        }
+
+        // 모든 퀘스트를 진행도 0·받지 않음으로 돌리고, 오늘을 기준 날짜로 삼는다
+        var specs = new List<QuestSpec>(_quests.Count);
+        foreach (Quest quest in _quests)
+        {
+            specs.Add(quest.Spec);
+        }
+
+        SetQuests(CreateEmptyQuests(specs));
+        Date = today.Date;
+        return true;
     }
 
     public Quest Get(string id)
@@ -108,7 +149,31 @@ public class DailyQuests
         return ordered;
     }
 
-    private static void Validate(IReadOnlyList<QuestSpec> specs)
+    private void SetQuests(IReadOnlyList<Quest> quests)
+    {
+        // 목록과 Id 찾기표를 새 퀘스트들로 바꾼다
+        _quests.Clear();
+        _questsById.Clear();
+        foreach (Quest quest in quests)
+        {
+            _quests.Add(quest);
+            _questsById.Add(quest.Id, quest);
+        }
+    }
+
+    private static List<Quest> CreateEmptyQuests(IReadOnlyList<QuestSpec> specs)
+    {
+        // 줄마다 진행도 0·받지 않은 퀘스트를 만든다
+        var quests = new List<Quest>(specs.Count);
+        foreach (QuestSpec spec in specs)
+        {
+            quests.Add(new Quest(spec));
+        }
+
+        return quests;
+    }
+
+    public static void Validate(IReadOnlyList<QuestSpec> specs)
     {
         // 줄 목록이 없거나 비었으면 퀘스트를 만들 수 없다
         if (specs == null || specs.Count == 0)
