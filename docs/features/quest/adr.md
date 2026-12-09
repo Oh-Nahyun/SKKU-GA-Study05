@@ -81,7 +81,7 @@ Assets/07_Data/QuestSpecTable.asset
 ### 장단점
 - **좋아지는 것**
   - 출석과 모양이 같아 새 개념 없이 읽힌다.
-  - 하루 규칙 전체를 `new DailyQuests(...)`에 날짜를 넣어 EditMode에서 확인한다.
+  - 하루 규칙 전체를 `DailyQuests.CreateNew(...)`(새 하루)나 `DailyQuests.Restore(...)`(저장된 하루)에 날짜를 넣어 EditMode에서 확인한다.
   - 기획 데이터(SO)와 진행 로직(엔티티)이 나뉘어 정의서 비고를 만족한다.
 - **감수하는 것**
   - `Quest`와 `DailyQuests` 두 엔티티가 생긴다. 출석보다 Domain 파일이 많다.
@@ -156,7 +156,7 @@ Assets/07_Data/QuestSpecTable.asset
   - 같은 날이거나 과거 날짜(시계를 되돌림)면 아무것도 바꾸지 않고 false를 돌려준다.
 - `QuestManager`가 이 메서드를 부르는 때는 두 가지다.
   - **불러온 직후(Awake)**: 앱을 끈 채로 지난 자정을 처리한다.
-  - **`Update`에서 날짜가 바뀐 프레임**: 플레이 중 자정을 처리한다. 마지막으로 본 날짜(`DateTime.Now.Date`)와 다를 때만 부른다.
+  - **`Update`에서 날짜가 바뀐 프레임**: 플레이 중 자정을 처리한다. `TryResetIfNewDay`는 날짜 비교 한 번이라 매 프레임 부른다. 마지막으로 본 날짜를 Manager에 따로 두지 않는다(`DailyQuests.Date`와 같은 정보라서).
 - true면 저장하고 `OnQuestChanged`를 낸다. 그러면 창이 열려 있어도 그 자리에서 0으로 바뀌고 `RedDot`이 꺼진다.
 - `Report`와 `TryClaim`도 먼저 `TryResetIfNewDay`를 거친다. 자정 직후의 클릭이 어제 퀘스트에 더해지지 않게 하기 위해서다.
 - 받기 UseCase는 보상을 지급하기 전에 `QuestManager.RefreshDay()`로 날짜부터 맞춘다(ADR-7). `TryClaim` 안의 확인만으로는 보상이 이미 지급된 뒤라 늦기 때문이다.
@@ -222,9 +222,9 @@ Assets/07_Data/QuestSpecTable.asset
 - 저장(ADR-6)은 퀘스트마다 값을 남겨야 한다. 줄 순서를 키로 쓰면, 기획에서 줄 순서를 바꾸는 순간 다른 퀘스트의 진행도가 섞인다.
 
 ### 결정
-- `QuestSpec`(직렬화 한 줄): `Id`(string, 예: `tap_100`), `Name`, `GoalType`(`QuestGoalType`), `Target`(double), `RewardType`(`CurrencyType`), `RewardAmount`(double). `[SerializeField] private` 필드와 읽기 전용 프로퍼티만 둔다. `ToReward()`로 `Currency`를 만든다.
+- `QuestSpec`(직렬화 한 줄): `Id`(string, 예: `tap_100`), `Name`, `GoalType`(`QuestGoalType`), `Target`(double), `RewardType`(`CurrencyType`), `RewardAmount`(double). `[SerializeField] private` 필드와 읽기 전용 프로퍼티만 둔다. 값을 넣는 생성자도 두지 않는다(테스트는 `QuestSpecFactory`가 리플렉션으로 만든다). `ToReward()`로 `Currency`를 만든다.
 - `QuestSpecTableSO`: `QuestSpec` 목록. 에셋은 `Assets/07_Data/QuestSpecTable.asset`이고, 값은 스펙 표의 6줄이다.
-- `QuestManager.Awake`에서 검증한다. 문제가 있으면 무엇인지 모두 모아 예외로 멈춘다.
+- 검증은 Domain 한 곳(`DailyQuests.CreateNew`·`Restore`)에서 한다. `QuestManager.Awake`는 테이블이 연결됐는지만 보고, 줄 내용은 불러올 때 Domain이 검증한다. 문제가 있으면 무엇인지 모두 모아 예외로 멈춘다.
   - 테이블이 비었거나 연결되지 않음
   - Id가 비었거나 겹침
   - Id에 영어 소문자, 숫자, 밑줄(`a-z`, `0-9`, `_`) 말고 다른 글자가 있음. Id가 저장 키에 그대로 들어가기 때문이다.

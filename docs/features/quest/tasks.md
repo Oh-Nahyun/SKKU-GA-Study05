@@ -26,7 +26,7 @@ HUD 버튼으로 퀘스트 창을 열고, 플레이하면 진행도가 실시간
     - `Quest`: `Progress`, `State`, `TryAddProgress`. 받음(`IsClaimed`)은 태스크 2에서 더한다.
     - `DailyQuests`: `Quest` 목록, `Report(type, amount)`, `HasClaimable`. 기준 날짜는 태스크 3에서 더한다.
   - `OutGame/Quest/3. Manager/QuestManager`
-    - Awake에서 테이블을 검증하고(빈 테이블, Id 빔·중복·형식, 이름 빔, 목표·보상 1 미만) `DailyQuests`를 만든다.
+    - Awake에서 `DailyQuests`를 만든다. 테이블 검증(빈 테이블, Id 빔·중복·형식, 이름 빔, 목표·보상 1 미만)은 `DailyQuests`를 만들 때 Domain이 한다.
     - `Report`를 받아 `OnQuestChanged`를 낸다.
     - 씬의 `--- Manager ---` 아래에 놓는다.
   - 진행 보고
