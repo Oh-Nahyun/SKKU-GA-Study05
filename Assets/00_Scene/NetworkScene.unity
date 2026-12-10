@@ -414,7 +414,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c1e1794a95f0514d809933fd012db9f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TextureRequestText
-  _url: https://mblogthumb-phinf.pstatic.net/20121007_154/ahn3607_1349613155616IpWIL_JPEG/PokemonAG060_-_%BF%A1%B3%D7%C4%DA%BF%CD_%BF%A1%B3%D7%C4%DA%B7%CE%B7%CE_%C0%FC%BC%B3%C0%C7_%C4%DA%B5%F0%B3%D7%C0%CC%C5%CD_%B5%EE%C0%E5.avi_000391866.jpg?type=w420
+  _url: http://10.20.0.9:8000/image/Chiikawa
   _rawImage: {fileID: 932118423}
 --- !u!4 &1177992335
 Transform:
@@ -460,7 +460,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ed2324f32b7e504f89ba5e79bb869bd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TextRequestTest
-  _url: https://www.google.com/
+  _url: http://10.20.0.7:8000/notice
 --- !u!4 &1298732785
 Transform:
   m_ObjectHideFlags: 0
