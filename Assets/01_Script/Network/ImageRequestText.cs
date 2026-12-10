@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.UI;
 
-public class TextureRequestText : MonoBehaviour
+public class ImageRequestText : MonoBehaviour
 {
     [Header("특정 데이터가 있는 주소")]
     [SerializeField] private string _url = "https://www.google.com/";
