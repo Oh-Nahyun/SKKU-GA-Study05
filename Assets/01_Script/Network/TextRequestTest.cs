@@ -1,14 +1,12 @@
-using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.Networking;
-using UnityEngine.Serialization;
 
 // 목표 : 웹(HTTP) 서버가 제공해주는 텍스트를 받아온다.
 public class TextRequestTest : MonoBehaviour
 {
     [Header("특정 데이터가 있는 주소")]
-    [SerializeField, FormerlySerializedAs("url")] private string _url = "https://www.google.com/";
+    [SerializeField] private string _url = "https://www.google.com/";
 
     private void Start()
     {
