@@ -1,47 +1,49 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.Networking;
 
+// 두 숫자와 연산 이름을 서버에 보내 사칙연산 결과를 받아 오는 계산 요청 테스트
 public class CalculateTest : MonoBehaviour
 {
-    [Header("특정 데이터가 있는 주소")]
-    [SerializeField] private string _url = "http://127.0.0.1:8000/calculate/";
-    [SerializeField] private string _operation = "add"; // add, sub, mul, div
-    [SerializeField] private int _number1 = 30;
-    [SerializeField] private int _number2 = 50;
+    [Header("계산 서버 주소")]
+    [SerializeField] private string _url = "http://127.0.0.1:8000/calculate";
 
-    private void Start()
+    public void Calculate(string operation, int number1, int number2, Action<string> onSuccess, Action<string> onFailure)
     {
-        StartCoroutine(GetText());
+        // 1. 0으로 나누면 서버가 오류를 내므로 미리 막는다.
+        if (operation == "div" && number2 == 0)
+        {
+            onFailure?.Invoke("0으로 나눌 수 없습니다");
+            return;
+        }
+
+        // 2. 서버에 계산을 요청한다.
+        StartCoroutine(RequestCalculate(operation, number1, number2, onSuccess, onFailure));
     }
 
-    private IEnumerator GetText()
+    private IEnumerator RequestCalculate(string operation, int number1, int number2, Action<string> onSuccess, Action<string> onFailure)
     {
-        // HTTP(HyperTextTransferProtocol : 링크가 있는 문자열 전송 약속) 웹 서버는 요청(Request)를 보내면 응답(Response)를 주는 약속을 가지고 있다.
+        // 1. 연산 이름과 두 숫자를 쿼리 파라미터로 붙여 주소를 만든다.
+        string finalUrl = $"{_url.TrimEnd('/')}/{operation}?number1={number1}&number2={number2}";
 
-        // 매개변수 파라미터
-        string finalUrl = $"{_url}/{_operation}?number1={_number1}&number2={_number2}";
+        using UnityWebRequest request = UnityWebRequest.Get(finalUrl);
 
-        // 1. 주소로 보낼 요청 객체를 만든다.
-        UnityWebRequest request = UnityWebRequest.Get(_url);
-
-        // 2. 요청을 보낸다. 응답을 비동기로 기다린다.
+        // 2. 요청을 보내고 응답을 비동기로 기다린다.
         yield return request.SendWebRequest();
 
-        // 3. 요청이 실패한다면 이유를 확인한다.
+        // 3. 요청이 실패하면 응답 코드와 이유를 알린다.
         if (request.result != UnityWebRequest.Result.Success)
         {
-            Debug.LogError($"텍스트를 받지 못했습니다 : {request.result}, {request.error}");
+            Debug.LogError($"계산 결과를 받지 못했습니다 : {request.responseCode}, {request.error}");
+            onFailure?.Invoke($"요청 실패 ({request.responseCode})");
             yield break;
         }
 
-        // 3. 응답의 데이터를 확인한다.
-        Debug.Log(request.downloadHandler.text);
-
-        // HTTP 요청에 대한 응답 코드 확인
-        // 성공: 200번대
-        // 나의 실패: 400번대
-        // 너의 실패: 500번대
-        Debug.Log(request.responseCode);
+        // 4. ["result: 8"] 형태의 응답에서 값만 꺼내 알린다.
+        string body = request.downloadHandler.text.Trim('[', ']', '"', ' ');
+        int colonIndex = body.IndexOf(':');
+        string value = colonIndex >= 0 ? body.Substring(colonIndex + 1).Trim() : body;
+        onSuccess?.Invoke(value);
     }
 }
