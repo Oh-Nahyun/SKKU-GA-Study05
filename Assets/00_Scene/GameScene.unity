@@ -1038,7 +1038,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6edc708709ba21a4da2d55cf93cb1668, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AttendanceManager
-  _rewardTable: {fileID: 11400000, guid: 8433d00482fa904479cb2f648db9e265, type: 2}
 --- !u!4 &70399605
 Transform:
   m_ObjectHideFlags: 0
