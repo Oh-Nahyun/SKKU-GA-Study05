@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -23,11 +24,11 @@ public class UI_Calculate : MonoBehaviour
 
     private void Start()
     {
-        // 버튼마다 서버의 연산 이름을 연결한다.
-        _addButton.onClick.AddListener(() => OnOperationClicked("add"));
-        _subButton.onClick.AddListener(() => OnOperationClicked("sub"));
-        _mulButton.onClick.AddListener(() => OnOperationClicked("mul"));
-        _divButton.onClick.AddListener(() => OnOperationClicked("div"));
+        // 버튼마다 연산 종류를 연결한다.
+        _addButton.onClick.AddListener(() => OnOperationClicked(OperationType.Add));
+        _subButton.onClick.AddListener(() => OnOperationClicked(OperationType.Sub));
+        _mulButton.onClick.AddListener(() => OnOperationClicked(OperationType.Mul));
+        _divButton.onClick.AddListener(() => OnOperationClicked(OperationType.Div));
     }
 
     private void OnDestroy()
@@ -39,7 +40,7 @@ public class UI_Calculate : MonoBehaviour
         _divButton.onClick.RemoveAllListeners();
     }
 
-    private void OnOperationClicked(string operation)
+    private async void OnOperationClicked(OperationType operation)
     {
         // 1. 두 입력값이 정수인지 확인한다. 서버는 정수만 받는다.
         if (!int.TryParse(_number1Input.text, out int number1) || !int.TryParse(_number2Input.text, out int number2))
@@ -48,20 +49,28 @@ public class UI_Calculate : MonoBehaviour
             return;
         }
 
-        // 2. 계산을 맡기고 결과가 올 때까지 안내 문구를 띄운다.
+        // 2. 결과가 올 때까지 안내 문구를 띄운다.
         _resultText.text = "계산 중...";
-        _calculator.Calculate(operation, number1, number2, ShowResult, ShowError);
-    }
 
-    private void ShowResult(string value)
-    {
-        // 받은 결과 값을 보여 준다.
-        _resultText.text = $"결과 : {value}";
-    }
+        // 3. 서버에서 결과를 받아 온다. 실패하면 이유를 보여 준다.
+        string message;
+        try
+        {
+            string value = await _calculator.CalculateAsync(operation, number1, number2);
+            message = $"결과 : {value}";
+        }
+        catch (Exception exception)
+        {
+            message = exception.Message;
+        }
 
-    private void ShowError(string message)
-    {
-        // 실패 이유를 보여 준다.
+        // 4. 기다리는 동안 화면이 사라졌으면 그리지 않는다.
+        if (this == null)
+        {
+            return;
+        }
+
+        // 5. 받은 결과나 실패 이유를 보여 준다.
         _resultText.text = message;
     }
 }
