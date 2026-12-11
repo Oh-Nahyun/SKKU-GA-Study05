@@ -43,6 +43,9 @@ public class ImageRequestText : MonoBehaviour
         Texture2D texture = DownloadHandlerTexture.GetContent(request);
         _rawImage.texture = texture;
 
+        // 이미지가 오기 전 검정 바탕으로 두었던 색을 흰색으로 돌려 이미지 원래 색이 보이게 한다
+        _rawImage.color = Color.white;
+
         // 4. 이미지 비율을 지키면서 처음 영역 안에 꽉 차도록 크기를 맞춘다
         float scale = Mathf.Min(_fitArea.x / texture.width, _fitArea.y / texture.height);
         _rawImage.rectTransform.sizeDelta = new Vector2(texture.width * scale, texture.height * scale);
