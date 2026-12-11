@@ -1,0 +1,4 @@
+<linker>
+    <!-- IL2CPP 빌드에서 CsvHelper가 리플렉션으로 쓰는 타입이 지워지지 않게 남긴다 -->
+    <assembly fullname="CsvHelper" preserve="all" />
+</linker>
