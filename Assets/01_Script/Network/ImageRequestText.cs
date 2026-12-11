@@ -10,8 +10,14 @@ public class ImageRequestText : MonoBehaviour
 
     [SerializeField] private RawImage _rawImage;
 
+    // 이미지를 맞춰 넣을 RawImage의 처음 크기
+    private Vector2 _fitArea;
+
     private void Start()
     {
+        // 받은 이미지 크기와 상관없이 처음 영역 안에 맞추도록 크기를 기억한다
+        _fitArea = _rawImage.rectTransform.sizeDelta;
+
         StartCoroutine(GetTexture());
     }
 
@@ -34,7 +40,11 @@ public class ImageRequestText : MonoBehaviour
 
         // 3. 응답의 데이터를 확인한다.
         Debug.Log(request.downloadHandler.text);
-        _rawImage.texture = DownloadHandlerTexture.GetContent(request);
-        _rawImage.SetNativeSize();
+        Texture2D texture = DownloadHandlerTexture.GetContent(request);
+        _rawImage.texture = texture;
+
+        // 4. 이미지 비율을 지키면서 처음 영역 안에 꽉 차도록 크기를 맞춘다
+        float scale = Mathf.Min(_fitArea.x / texture.width, _fitArea.y / texture.height);
+        _rawImage.rectTransform.sizeDelta = new Vector2(texture.width * scale, texture.height * scale);
     }
 }
