@@ -40,8 +40,8 @@ public class CalculateTest : MonoBehaviour
             yield break;
         }
 
-        // 4. ["result: 8"] 형태의 응답에서 값만 꺼내 알린다.
-        string body = request.downloadHandler.text.Trim('[', ']', '"', ' ');
+        // 4. {"result":8} 형태의 응답에서 괄호와 따옴표를 걷어 내고 콜론 뒤의 값만 꺼내 알린다.
+        string body = request.downloadHandler.text.Trim('{', '}', '[', ']', '"', ' ');
         int colonIndex = body.IndexOf(':');
         string value = colonIndex >= 0 ? body.Substring(colonIndex + 1).Trim() : body;
         onSuccess?.Invoke(value);
