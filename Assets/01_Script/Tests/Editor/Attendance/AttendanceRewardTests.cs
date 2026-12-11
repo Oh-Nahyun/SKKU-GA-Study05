@@ -1,6 +1,5 @@
 using System;
 using NUnit.Framework;
-using UnityEngine;
 
 // 출석 보상 기획 값이 재화로 바뀌고, 잘못된 금액과 재화 종류를 막는지 확인하는 테스트.
 public class AttendanceRewardTests
@@ -94,7 +93,7 @@ public class AttendanceRewardTests
     public void 금액이_무한대인_보상이면_ArgumentOutOfRangeException을_던진다()
     {
         // 준비: 금액이 무한대인 보상으로 재화를 읽는 일을 정한다.
-        AttendanceReward reward = CreateRewardWithAmount(CurrencyType.Gem, double.PositiveInfinity);
+        AttendanceReward reward = CreateReward(CurrencyType.Gem, double.PositiveInfinity);
         TestDelegate read = () => reward.ToCurrency();
 
         // 실행과 확인: 금액 범위 예외가 나야 한다.
@@ -105,27 +104,16 @@ public class AttendanceRewardTests
     public void 금액이_NaN인_보상이면_ArgumentOutOfRangeException을_던진다()
     {
         // 준비: 금액이 NaN인 보상으로 재화를 읽는 일을 정한다.
-        AttendanceReward reward = CreateRewardWithAmount(CurrencyType.Gem, double.NaN);
+        AttendanceReward reward = CreateReward(CurrencyType.Gem, double.NaN);
         TestDelegate read = () => reward.ToCurrency();
 
         // 실행과 확인: 금액 범위 예외가 나야 한다.
         Assert.Throws<ArgumentOutOfRangeException>(read);
     }
 
-    private static AttendanceReward CreateRewardWithAmount(CurrencyType type, double amount)
-    {
-        // JSON으로 쓸 수 없는 금액(NaN, 무한대)은 직렬화 필드에 리플렉션으로 직접 넣는다.
-        AttendanceReward reward = CreateReward(type, 1);
-        typeof(AttendanceReward)
-            .GetField("_amount", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
-            .SetValue(reward, amount);
-        return reward;
-    }
-
     private static AttendanceReward CreateReward(CurrencyType type, double amount)
     {
-        // AttendanceReward는 Inspector용 private 필드만 있으므로 직렬화 필드 이름으로 값을 채워 만든다.
-        string json = FormattableString.Invariant($"{{\"_currencyType\":{(int)type},\"_amount\":{amount}}}");
-        return JsonUtility.FromJson<AttendanceReward>(json);
+        // 재화 종류와 금액으로 보상을 만든다.
+        return new AttendanceReward(type, amount);
     }
 }

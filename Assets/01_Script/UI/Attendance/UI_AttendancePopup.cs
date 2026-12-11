@@ -52,16 +52,17 @@ public class UI_AttendancePopup : MonoBehaviour
         _closeButton.onClick.AddListener(Close);
         _claimButton.onClick.AddListener(OnClaimButtonClicked);
 
-        // 출석이 바뀌면 다시 그린다
+        // 출석이 바뀌면 다시 그리고, 보상 테이블을 받으면 창을 열지 정한다
         AttendanceManager.Instance.OnAttendanceChanged += Refresh;
+        AttendanceManager.Instance.OnRewardTableLoaded += OpenIfClaimable;
 
         // 처음에는 닫힌 상태로 둔다
         Close();
 
-        // 게임에 들어올 때 한 번만, 오늘 받을 수 있으면 창을 저절로 연다
-        if (AttendanceManager.Instance.CanClaimToday)
+        // 보상 테이블을 이미 받았으면 바로 열지 정한다
+        if (AttendanceManager.Instance.IsRewardTableLoaded)
         {
-            Open();
+            OpenIfClaimable();
         }
     }
 
@@ -82,11 +83,18 @@ public class UI_AttendancePopup : MonoBehaviour
         if (AttendanceManager.Instance != null)
         {
             AttendanceManager.Instance.OnAttendanceChanged -= Refresh;
+            AttendanceManager.Instance.OnRewardTableLoaded -= OpenIfClaimable;
         }
     }
 
     public void Open()
     {
+        // 보상 테이블을 아직 받지 못했으면 칸을 그릴 수 없으므로 열지 않는다
+        if (!AttendanceManager.Instance.IsRewardTableLoaded)
+        {
+            return;
+        }
+
         // 칸마다 그 일차의 보상과 재화 아이콘을 그린다
         for (int i = 0; i < _slots.Length; i++)
         {
@@ -100,6 +108,15 @@ public class UI_AttendancePopup : MonoBehaviour
 
         // 창을 보여 준다
         _popupRoot.SetActive(true);
+    }
+
+    private void OpenIfClaimable()
+    {
+        // 게임에 들어와 보상 테이블을 받았을 때 한 번, 오늘 받을 수 있으면 창을 저절로 연다
+        if (AttendanceManager.Instance.CanClaimToday)
+        {
+            Open();
+        }
     }
 
     public void Close()

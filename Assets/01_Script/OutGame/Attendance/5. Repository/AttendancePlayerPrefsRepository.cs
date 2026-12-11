@@ -53,7 +53,7 @@ public class AttendancePlayerPrefsRepository : IAttendanceRepository
     {
         // 받은 칸 수를 읽고, 0부터 한 바퀴 칸 수 사이가 아니면 기본 출석을 돌려준다
         int claimedCount = PlayerPrefs.GetInt(ClaimedCountKey, 0);
-        if (claimedCount < 0 || claimedCount > AttendanceRewardTableSO.DaysPerCycle)
+        if (claimedCount < 0 || claimedCount > AttendanceRewardTable.DaysPerCycle)
         {
             return new Attendance();
         }

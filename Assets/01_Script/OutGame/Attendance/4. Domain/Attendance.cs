@@ -10,9 +10,9 @@ public class Attendance
     public Attendance(int claimedCount = 0, DateTime? lastClaimDate = null)
     {
         // 받은 칸 수가 0부터 한 바퀴 칸 수 사이인지 검사한다.
-        if (claimedCount < 0 || claimedCount > AttendanceRewardTableSO.DaysPerCycle)
+        if (claimedCount < 0 || claimedCount > AttendanceRewardTable.DaysPerCycle)
         {
-            throw new ArgumentOutOfRangeException(nameof(claimedCount), claimedCount, $"받은 칸 수는 0부터 {AttendanceRewardTableSO.DaysPerCycle}까지여야 합니다.");
+            throw new ArgumentOutOfRangeException(nameof(claimedCount), claimedCount, $"받은 칸 수는 0부터 {AttendanceRewardTable.DaysPerCycle}까지여야 합니다.");
         }
 
         // 받은 칸 수와 마지막으로 받은 날을 보관한다.
@@ -86,15 +86,15 @@ public class Attendance
     private bool IsNewCycleDay(DateTime today)
     {
         // 한 바퀴를 모두 받았고 오늘 받을 수 있으면 새 바퀴를 시작하는 날이다.
-        return ClaimedCount == AttendanceRewardTableSO.DaysPerCycle && CanClaim(today);
+        return ClaimedCount == AttendanceRewardTable.DaysPerCycle && CanClaim(today);
     }
 
     private static void ValidateDay(int day)
     {
         // 범위를 벗어난 일차는 예외로 막는다.
-        if (day < 1 || day > AttendanceRewardTableSO.DaysPerCycle)
+        if (day < 1 || day > AttendanceRewardTable.DaysPerCycle)
         {
-            throw new ArgumentOutOfRangeException(nameof(day), day, $"일차는 1부터 {AttendanceRewardTableSO.DaysPerCycle}까지여야 합니다.");
+            throw new ArgumentOutOfRangeException(nameof(day), day, $"일차는 1부터 {AttendanceRewardTable.DaysPerCycle}까지여야 합니다.");
         }
     }
 }

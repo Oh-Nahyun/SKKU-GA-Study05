@@ -33,7 +33,7 @@ public class ClaimAttendanceUseCase
     private static int FindTodayDay()
     {
         // 1일차부터 차례로 오늘 받을 칸인지 묻는다
-        for (int day = 1; day <= AttendanceRewardTableSO.DaysPerCycle; day++)
+        for (int day = 1; day <= AttendanceRewardTable.DaysPerCycle; day++)
         {
             if (AttendanceManager.Instance.IsToday(day))
             {
