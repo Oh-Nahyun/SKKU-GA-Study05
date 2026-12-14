@@ -32,9 +32,10 @@ public class CalculateTest : MonoBehaviour
             throw new InvalidOperationException($"요청 실패 ({request.responseCode})");
         }
 
-        // 5. {"result":8} 형태의 응답에서 괄호와 따옴표를 걷어 내고 콜론 뒤의 값만 돌려준다.
-        string body = request.downloadHandler.text.Trim('{', '}', '[', ']', '"', ' ');
-        int colonIndex = body.IndexOf(':');
-        return colonIndex >= 0 ? body.Substring(colonIndex + 1).Trim() : body;
+        // 5. {"result":8} 형태의 응답 JSON을 DTO로 바꾼다.
+        CalculateResultDTO dto = JsonUtility.FromJson<CalculateResultDTO>(request.downloadHandler.text);
+
+        // 6. DTO의 결과 값을 글자로 돌려준다.
+        return dto.result.ToString();
     }
 }
