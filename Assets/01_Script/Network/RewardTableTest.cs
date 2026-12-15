@@ -4,6 +4,7 @@ using UnityEngine.Networking;
 // 서버의 출석 보상표 JSON을 DTO로 받아 Console에 찍어 보는 테스트
 public class RewardTableTest : MonoBehaviour
 {
+    /*
     [Header("출석 보상표 주소")]
     [SerializeField] private string _url = "http://localhost:8000/tables/attendance_reward";
 
@@ -37,6 +38,28 @@ public class RewardTableTest : MonoBehaviour
         {
             Debug.Log("----------------------------");
             Debug.Log($"{reward.day}일차 {reward.CurrencyType}: {reward.Amount}");
+        }
+    }
+    */
+
+    private async void Start()
+    {
+        ServerResponse response = await ServerApi.GetAsync("/tables/attendance_reward");
+        if (response.IsSuccess)
+        {
+            Debug.Log("성공!");
+        }
+        else
+        {
+            Debug.Log("실패!");
+        }
+
+        AttendanceRewardTableDTO table = JsonUtility.FromJson<AttendanceRewardTableDTO>(response.Body);
+
+        foreach (AttendanceRewardDTO reward in table.rewards)
+        {
+            Debug.Log("----------------------------");
+            Debug.Log($"{reward.type}: {reward.amount}");
         }
     }
 }
