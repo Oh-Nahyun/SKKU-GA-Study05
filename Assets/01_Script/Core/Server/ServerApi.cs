@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.Networking;
 using Cysharp.Threading.Tasks;
@@ -21,12 +22,18 @@ public static class ServerApi
         {
             // 3. 요청을 보낸다. (비동기 함수이기 때문에 기다려야 한다.)
             // (ToUniTask는 해도 되고 안해도 됨 (return 3 vs return(float 3))
-            await request.SendWebRequest().ToUniTask();
-
-            if (request.result != UnityWebRequest.Result.Success)
+            try
             {
-                Debug.LogError($"서버 요청에 실패했습니다. : {path}, {request.error}");
+                await request.SendWebRequest().ToUniTask();
             }
+            catch (Exception e)
+            {
+                Debug.LogError($"서버 요청에 실패했습니다. : {path}, {e.Message}");
+            }
+            // if (request.result != UnityWebRequest.Result.Success)
+            // {
+            //     Debug.LogError($"서버 요청에 실패했습니다. : {path}, {request.error}");
+            // }
 
             return new ServerResponse(request.responseCode, request.downloadHandler.text);
         }
@@ -41,11 +48,13 @@ public static class ServerApi
         using (UnityWebRequest request = UnityWebRequest.Post(finalUrl, json, "application/json"))
         {
             // 3. 요청을 보낸다. (비동기 함수이기 때문에 기다려야 한다.)
-            await request.SendWebRequest().ToUniTask();
-
-            if (request.result != UnityWebRequest.Result.Success)
+            try
             {
-                Debug.LogError($"서버 요청에 실패했습니다. : {path}, {request.error}");
+                await request.SendWebRequest().ToUniTask();
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"서버 요청에 실패했습니다. : {path}, {e.Message}");
             }
 
             return new ServerResponse(request.responseCode, request.downloadHandler.text);
