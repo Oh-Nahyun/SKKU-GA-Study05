@@ -76,7 +76,7 @@ public class UI_UpgradeItem : MonoBehaviour
 
     private void OnBuyButtonClicked()
     {
-        Debug.Log("구매 버튼 클릭!");
+        //Debug.Log("구매 버튼 클릭!");
 
         _purchaseUpgradeUseCase.Execute(_upgradeType);
     }
