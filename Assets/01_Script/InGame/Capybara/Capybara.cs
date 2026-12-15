@@ -24,7 +24,7 @@ public class Capybara : MonoBehaviour
         ClickInfo clickInfo = new ClickInfo(damage * FeverManager.Instance.DamageMultiplier, hitPosition, clickType);
 
         // 대미지만큼 골드를 더한다
-        Debug.Log($"카피바라를 때렸다! (데미지 : {clickInfo.Damage})");
+        //Debug.Log($"카피바라를 때렸다! (데미지 : {clickInfo.Damage})");
         CurrencyManager.Instance.Add(new Currency(CurrencyType.Gold, clickInfo.Damage));
 
         // 때려서 번 골드를 퀘스트에 보고한다(직접 누르기와 오리 자동 공격 모두, 피버 배율 포함)
