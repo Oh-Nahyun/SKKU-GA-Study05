@@ -37,7 +37,11 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
         }
 
         // 그 이메일의 PlayerPrefs 저장소를 쓰고, 종류마다 저장된 잔액을 불러온다
-        _repository = new PlayerPrebsRepository(email);
+        // _repository = new PlayerPrebsRepository(email);
+
+        // 통합 저장소를 쓴다.
+        _repository = PlayerDataManager.Instance.CurrencyRepository;
+
         for (int i = 0; i < (int)CurrencyType.Count; i++)
         {
             _balances[i] = _repository.Load((CurrencyType)i);

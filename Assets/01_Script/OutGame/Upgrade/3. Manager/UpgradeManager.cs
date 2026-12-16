@@ -55,7 +55,11 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         }
 
         // 그 이메일의 PlayerPrefs 저장소를 쓰고, 테이블의 줄마다 저장된 레벨로 업그레이드를 만든다
-        _repository = new UpgradePlayerPrefsRepository(email);
+        // _repository = new UpgradePlayerPrefsRepository(email);
+
+        // 통합 저장소를 쓴다.
+        _repository = PlayerDataManager.Instance.UpgradeRepository;
+
         foreach (UpgradeSpec spec in _specTable.Specs)
         {
             // 기획에서 최대 레벨이 줄었거나 저장 값이 잘못돼도 0부터 최대 레벨 안으로 맞춘다
