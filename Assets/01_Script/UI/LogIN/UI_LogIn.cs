@@ -135,6 +135,9 @@ public class UI_LogIn : MonoBehaviour
         }
         catch (Exception e)
         {
+            // 불러오기에 실패한 원인을 Console에 남긴다.
+            Debug.LogException(e);
+
             // TODO : 여러 문제로 데이터 불러오기에 실패한다면??
             // 1. 3번 정도 재시도를 한다.
             // 2. 그래도 실패한다면 안내 팝업과 함께 게임 재시작을 유도한다.
