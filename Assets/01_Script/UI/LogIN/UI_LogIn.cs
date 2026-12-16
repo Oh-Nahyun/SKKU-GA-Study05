@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Cysharp.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -19,9 +20,12 @@ public class UI_LogIn : MonoBehaviour
     [SerializeField] private Button _loginButton;
 
     [SerializeField] private GameObject _loginPanel;
+    [SerializeField] private CanvasGroup _loginCanvasGroup;
     [SerializeField] private GameObject _loadingPanel;
     [SerializeField] private Slider _progressSlider;
     [SerializeField] private TextMeshProUGUI _progressText;
+    [SerializeField] private TextMeshProUGUI _loadingText;
+    [SerializeField] private Button _retryButton;
 
     // 가입과 로그인을 함께 처리하는 유스케이스.
     private readonly LogInOrRegisterUseCase _logInOrRegister = new LogInOrRegisterUseCase();
@@ -30,20 +34,25 @@ public class UI_LogIn : MonoBehaviour
     private readonly EmailSpecification _emailSpecification = new EmailSpecification();
     private readonly PasswordSpecification _passwordSpecification = new PasswordSpecification();
 
-    // 게임 씬을 불러오는 중이면 true다.
-    private bool _isLoading;
+    // 로그인부터 게임 씬 이동까지 처리하는 중이면 true다.
+    private bool _isBusy;
 
     private void Start()
     {
         // 처음에는 안내 글을 비워 둔다.
         _messageText.text = string.Empty;
 
-        // 처음에는 로그인 화면만 보이고 로딩 화면은 숨긴다.
+        // 처음에는 로그인 화면만 보이고 로딩 화면과 다시 시도 버튼은 숨긴다.
         _loginPanel.SetActive(true);
         _loadingPanel.SetActive(false);
+        _retryButton.gameObject.SetActive(false);
 
-        // 로그인 버튼 클릭을 받을 함수를 연결한다.
+        // 로그인·다시 시도 버튼 클릭을 받을 함수를 연결한다.
         _loginButton.onClick.AddListener(OnLoginButtonClicked);
+        _retryButton.onClick.AddListener(OnRetryButtonClicked);
+
+        // 데이터 불러오기를 다시 시도할 때마다 안내 글을 바꾼다.
+        PlayerDataManager.Instance.OnLoadRetry += OnLoadRetry;
 
         // 두 칸의 글자가 바뀔 때마다 검사할 함수를 연결한다.
         _emailInputField.onValueChanged.AddListener(OnInputChanged);
@@ -59,6 +68,18 @@ public class UI_LogIn : MonoBehaviour
         if (_loginButton != null)
         {
             _loginButton.onClick.RemoveListener(OnLoginButtonClicked);
+        }
+
+        // 다시 시도 버튼 클릭 연결을 끊는다.
+        if (_retryButton != null)
+        {
+            _retryButton.onClick.RemoveListener(OnRetryButtonClicked);
+        }
+
+        // 재시도 알림 구독을 끊는다.
+        if (PlayerDataManager.Instance != null)
+        {
+            PlayerDataManager.Instance.OnLoadRetry -= OnLoadRetry;
         }
 
         // 두 칸의 글자 변경 연결을 끊는다.
@@ -105,19 +126,35 @@ public class UI_LogIn : MonoBehaviour
 
     private async void OnLoginButtonClicked()
     {
-        // 이미 게임 씬을 불러오는 중이면 다시 처리하지 않는다.
-        if (_isLoading)
+        // 이미 처리하는 중이면 다시 처리하지 않는다.
+        if (_isBusy)
         {
             return;
         }
 
-        // 두 칸의 글자를 유스케이스에 넘겨 가입이나 로그인을 맡긴다.
-        AuthResult result = await _logInOrRegister.Execute(_emailInputField.text, _passwordInputField.text);
+        // 처리하는 동안 로그인 화면의 입력과 버튼을 모두 막는다.
+        SetLoginLocked(true);
 
-        // 실패하면 이유를 안내 글에 보여 준다.
+        // 두 칸의 글자를 유스케이스에 넘겨 가입이나 로그인을 맡긴다.
+        AuthResult result;
+        try
+        {
+            result = await _logInOrRegister.Execute(_emailInputField.text, _passwordInputField.text);
+        }
+        catch (Exception e)
+        {
+            // 요청 중 예외가 나면 원인을 남기고 다시 입력할 수 있게 푼다.
+            Debug.LogException(e);
+            _messageText.text = GetFailMessage(null);
+            SetLoginLocked(false);
+            return;
+        }
+
+        // 실패하면 이유를 안내 글에 보여 주고 다시 입력할 수 있게 푼다.
         if (!result.IsSuccess)
         {
             _messageText.text = GetFailMessage(result.FailReason);
+            SetLoginLocked(false);
             return;
         }
 
@@ -126,33 +163,65 @@ public class UI_LogIn : MonoBehaviour
         _messageText.text = message;
         Debug.Log(message);
 
-        try
-        {
-            await PlayerDataManager.Instance.LoadAsync();
+        // 로그인 화면을 끄고 로딩 화면을 켠 뒤 플레이어 데이터를 불러온다.
+        _loginPanel.SetActive(false);
+        _loadingPanel.SetActive(true);
+        await LoadPlayerDataAsync();
+    }
 
-            // 로딩 화면을 보이며 게임 씬을 불러온다.
-            StartCoroutine(LoadGameScene());
-        }
-        catch (Exception e)
-        {
-            // 불러오기에 실패한 원인을 Console에 남긴다.
-            Debug.LogException(e);
+    private async void OnRetryButtonClicked()
+    {
+        // 데이터 불러오기를 처음부터 다시 한다.
+        await LoadPlayerDataAsync();
+    }
 
-            // TODO : 여러 문제로 데이터 불러오기에 실패한다면??
-            // 1. 3번 정도 재시도를 한다.
-            // 2. 그래도 실패한다면 안내 팝업과 함께 게임 재시작을 유도한다.
-            // 3. 최안 : 새 데이터로 덮어쓴다.
+    private void OnLoadRetry(int retryCount)
+    {
+        // 몇 번째 재시도인지 안내 글에 보인다.
+        _loadingText.text = $"다시 시도하는 중... ({retryCount}/{PlayerDataManager.MaxRetryCount})";
+    }
+
+    private async UniTask LoadPlayerDataAsync()
+    {
+        // 진행률을 보이고 다시 시도 버튼은 숨긴 채 불러오기 시작을 알린다.
+        ShowLoadFailed(false);
+        ShowProgress(0f);
+        _loadingText.text = "데이터를 불러오는 중...";
+
+        // 매니저가 재시도까지 마친 결과를 받는다.
+        bool isLoaded = await PlayerDataManager.Instance.LoadAsync();
+
+        // 끝내 실패하면 안내 글과 다시 시도 버튼을 보인다.
+        if (!isLoaded)
+        {
+            _loadingText.text = "데이터를 불러오지 못했어요";
+            ShowLoadFailed(true);
+            return;
         }
+
+        // 성공하면 게임 씬을 불러온다.
+        _loadingText.text = "로딩 중...";
+        StartCoroutine(LoadGameScene());
+    }
+
+    private void SetLoginLocked(bool isLocked)
+    {
+        // 처리 중 상태를 기억하고 로그인 화면 전체의 입력을 막거나 푼다.
+        _isBusy = isLocked;
+        _loginCanvasGroup.interactable = !isLocked;
+    }
+
+    private void ShowLoadFailed(bool isFailed)
+    {
+        // 실패하면 진행률을 숨기고 다시 시도 버튼을 보인다. 아니면 반대로 한다.
+        _progressSlider.gameObject.SetActive(!isFailed);
+        _progressText.gameObject.SetActive(!isFailed);
+        _retryButton.gameObject.SetActive(isFailed);
     }
 
     private IEnumerator LoadGameScene()
     {
-        // 불러오는 중임을 표시해 두 번 불러오지 않게 한다.
-        _isLoading = true;
-
-        // 로그인 화면을 끄고 로딩 화면을 켠다.
-        _loginPanel.SetActive(false);
-        _loadingPanel.SetActive(true);
+        // 진행률을 0부터 보인다.
         ShowProgress(0f);
 
         // 게임 씬을 비동기로 불러오되, 다 불러올 때까지 넘어가지 않는다.
