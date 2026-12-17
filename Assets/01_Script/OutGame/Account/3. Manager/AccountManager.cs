@@ -9,6 +9,8 @@ public class AccountManager : SingletonBehaviour<AccountManager>
     // 로그인한 계정의 이메일. 로그인 전에는 null이다.
     public string Email { get; private set; }
 
+    public string AccessToken { get; private set; }
+
     public bool IsSignedIn => Email != null;
 
     protected override void Awake()
@@ -32,6 +34,7 @@ public class AccountManager : SingletonBehaviour<AccountManager>
         if (result.IsSuccess)
         {
             Email = account.Email;
+            AccessToken = result.AccessToken;
         }
 
         // 결과를 그대로 돌려준다.
@@ -47,6 +50,7 @@ public class AccountManager : SingletonBehaviour<AccountManager>
         if (result.IsSuccess)
         {
             Email = account.Email;
+            AccessToken = result.AccessToken;
         }
 
         // 결과를 그대로 돌려준다.
@@ -60,5 +64,6 @@ public class AccountManager : SingletonBehaviour<AccountManager>
 
         // 들고 있던 이메일을 비운다.
         Email = null;
+        AccessToken = null;
     }
 }

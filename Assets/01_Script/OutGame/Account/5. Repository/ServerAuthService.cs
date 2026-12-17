@@ -17,7 +17,9 @@ public class ServerAuthService : IAuthService
             return new AuthResult(false, null);
         }
 
-        return new AuthResult(true, null);
+        LoginResponse loginResponse = JsonUtility.FromJson<LoginResponse>(response.Body);
+
+        return new AuthResult(true, null, loginResponse.email, loginResponse.access_token);
     }
 
     public async UniTask<AuthResult> Register(Account account)
@@ -34,7 +36,9 @@ public class ServerAuthService : IAuthService
             return new AuthResult(false, null);
         }
 
-        return new AuthResult(true, null);
+        LoginResponse loginResponse = JsonUtility.FromJson<LoginResponse>(response.Body);
+
+        return new AuthResult(true, null, loginResponse.email, loginResponse.access_token);
     }
 
     public void LogOut()
