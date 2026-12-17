@@ -58,8 +58,16 @@ public class UI_LogIn : MonoBehaviour
         _emailInputField.onValueChanged.AddListener(OnInputChanged);
         _passwordInputField.onValueChanged.AddListener(OnInputChanged);
 
+        // 이메일 칸에서 Enter를 누르면 비밀번호 칸으로, 비밀번호 칸에서 누르면 로그인으로 이어간다.
+        _emailInputField.onSubmit.AddListener(OnEmailSubmitted);
+        _passwordInputField.onSubmit.AddListener(OnPasswordSubmitted);
+
         // 처음 입력 상태로 로그인 버튼을 켜거나 끈다.
         ValidateInputs();
+
+        // 화면이 열리면 바로 이메일을 칠 수 있게 이메일 칸을 고르고 입력을 켠다.
+        _emailInputField.Select();
+        _emailInputField.ActivateInputField();
     }
 
     private void OnDestroy()
@@ -86,12 +94,33 @@ public class UI_LogIn : MonoBehaviour
         if (_emailInputField != null)
         {
             _emailInputField.onValueChanged.RemoveListener(OnInputChanged);
+            _emailInputField.onSubmit.RemoveListener(OnEmailSubmitted);
         }
 
         if (_passwordInputField != null)
         {
             _passwordInputField.onValueChanged.RemoveListener(OnInputChanged);
+            _passwordInputField.onSubmit.RemoveListener(OnPasswordSubmitted);
         }
+    }
+
+    private void OnEmailSubmitted(string email)
+    {
+        // 비밀번호 칸을 고르고 바로 글자를 칠 수 있게 입력을 켠다.
+        _passwordInputField.Select();
+        _passwordInputField.ActivateInputField();
+    }
+
+    private void OnPasswordSubmitted(string password)
+    {
+        // 로그인 버튼을 누를 수 있는 상태가 아니면 아무것도 하지 않는다.
+        if (_isBusy || !_loginButton.interactable)
+        {
+            return;
+        }
+
+        // 로그인 버튼을 누른 것처럼 처리한다.
+        OnLoginButtonClicked();
     }
 
     private void OnInputChanged(string changedText)
