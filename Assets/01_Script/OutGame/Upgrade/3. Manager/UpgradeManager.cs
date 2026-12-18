@@ -3,14 +3,12 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// 기획 테이블과 로그인한 계정의 저장 레벨로 업그레이드들을 만들어 보관하고, 레벨이 오르면 알리는 업그레이드 매니저.
+// 서버에서 불러온 기획 값(스펙)과 로그인한 계정의 저장 레벨로 업그레이드들을 만들어 보관하고, 레벨이 오르면 알리는 업그레이드 매니저.
 public class UpgradeManager : SingletonBehaviour<UpgradeManager>
 {
     // Upgrade들에 대한 관리(BREAD)
 
     private const string LogInSceneName = "LogInScene";
-
-    [SerializeField] private UpgradeSpecTableSO _specTable;
 
     private readonly Dictionary<UpgradeType, Upgrade> _upgrades = new Dictionary<UpgradeType, Upgrade>();
     private IUpgradeRepository _repository;
@@ -42,9 +40,6 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
             return;
         }
 
-        // 테이블이 비었거나 종류가 빠지거나 겹치면 멈춘다
-        ValidateSpecTable();
-
         // 로그인한 이메일이 없으면 경고를 남기고 로그인 씬으로 돌아간다
         string email = AccountManager.Instance != null ? AccountManager.Instance.Email : null;
         if (string.IsNullOrEmpty(email))
@@ -54,13 +49,25 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
             return;
         }
 
+        // 서버에서 불러온 스펙이 없으면 경고를 남기고 로그인 씬으로 돌아간다
+        IReadOnlyList<UpgradeSpec> specs = UpgradeSpecManager.Instance != null ? UpgradeSpecManager.Instance.Specs : null;
+        if (specs == null)
+        {
+            Debug.LogWarning("불러온 업그레이드 스펙이 없어 로그인 씬으로 돌아갑니다.");
+            SceneManager.LoadScene(LogInSceneName);
+            return;
+        }
+
+        // 스펙이 비었거나 종류가 빠지거나 겹치면 멈춘다
+        ValidateSpecs(specs);
+
         // 그 이메일의 PlayerPrefs 저장소를 쓰고, 테이블의 줄마다 저장된 레벨로 업그레이드를 만든다
         // _repository = new UpgradePlayerPrefsRepository(email);
 
         // 통합 저장소를 쓴다.
         _repository = PlayerDataManager.Instance.UpgradeRepository;
 
-        foreach (UpgradeSpec spec in _specTable.Specs)
+        foreach (UpgradeSpec spec in specs)
         {
             // 기획에서 최대 레벨이 줄었거나 저장 값이 잘못돼도 0부터 최대 레벨 안으로 맞춘다
             int level = Mathf.Clamp(_repository.Load(spec.Type), 0, spec.MaxLevel);
@@ -98,17 +105,11 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         return true;
     }
 
-    private void ValidateSpecTable()
+    private static void ValidateSpecs(IReadOnlyList<UpgradeSpec> specs)
     {
-        // 테이블이 연결되지 않았으면 만들 수 없다
-        if (_specTable == null)
-        {
-            throw new InvalidOperationException("UpgradeSpecTableSO가 연결되지 않았습니다.");
-        }
-
         // 종류마다 몇 줄 있는지 센다
         var counts = new Dictionary<UpgradeType, int>();
-        foreach (UpgradeSpec spec in _specTable.Specs)
+        foreach (UpgradeSpec spec in specs)
         {
             if (spec == null)
             {

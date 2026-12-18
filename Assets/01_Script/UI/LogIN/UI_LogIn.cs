@@ -217,8 +217,9 @@ public class UI_LogIn : MonoBehaviour
         ShowProgress(0f);
         _loadingText.text = "데이터를 불러오는 중...";
 
-        // 매니저가 재시도까지 마친 결과를 받는다.
-        bool isLoaded = await PlayerDataManager.Instance.LoadAsync();
+        // 매니저가 재시도까지 마친 결과를 받고, 성공하면 업그레이드 스펙도 불러온다.
+        bool isLoaded = await PlayerDataManager.Instance.LoadAsync()
+            && await UpgradeSpecManager.Instance.LoadAsync();
 
         // 끝내 실패하면 안내 글과 다시 시도 버튼을 보인다.
         if (!isLoaded)

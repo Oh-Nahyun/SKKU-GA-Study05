@@ -20,6 +20,26 @@ public class UpgradeSpec
     [Min(1)]
     [SerializeField] private int _maxLevel;
 
+    // Inspector와 JsonUtility가 빈 값으로 만들 때 쓴다.
+    public UpgradeSpec()
+    {
+    }
+
+    // 서버에서 받은 값처럼 코드에서 기획 값을 채워 만들 때 쓴다.
+    public UpgradeSpec(UpgradeType type, string name, string descriptionFormat, CurrencyType costCurrencyType,
+        double baseCost, double costGrowthRate, double effectPerLevel, int maxLevel)
+    {
+        // 받은 값을 그대로 담는다. 값이 맞는지는 Upgrade를 만들 때 검사한다.
+        _type = type;
+        _name = name;
+        _descriptionFormat = descriptionFormat;
+        _costCurrencyType = costCurrencyType;
+        _baseCost = baseCost;
+        _costGrowthRate = costGrowthRate;
+        _effectPerLevel = effectPerLevel;
+        _maxLevel = maxLevel;
+    }
+
     public UpgradeType Type => _type;
     public string Name => _name;
     public string DescriptionFormat => _descriptionFormat;
