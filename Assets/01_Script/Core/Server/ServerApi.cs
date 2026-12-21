@@ -7,7 +7,7 @@ using Cysharp.Threading.Tasks;
 public static class ServerApi
 {
     // 서버의 주소
-    private const string BaseUrl = "http://127.0.0.1:8000";
+    private const string BaseUrl = "https://skku-ga-study06.onrender.com"; //"http://127.0.0.1:8000"
 
     // 유니태스크란 기존 C# 태스크를 좀 더 유니티에 맞게 개조한 외부 라이브러리
     // - 클래스 대신 구조체를 씀으로써 매번 메모리 힙 할당 X
