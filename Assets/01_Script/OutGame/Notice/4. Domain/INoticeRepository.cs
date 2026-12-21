@@ -1,0 +1,8 @@
+using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
+
+// 공지 목록을 어딘가에서 불러오는 저장소 약속. 불러오기에 실패하면 예외를 던진다.
+public interface INoticeRepository
+{
+    UniTask<IReadOnlyList<Notice>> LoadAsync();
+}
